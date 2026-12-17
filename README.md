@@ -5,6 +5,9 @@ ko **passbook-style A4 PDF** me print/share karne wali Android app.
 
 ## Features
 
+- Modern Material-style Android UI: gradient app bar, bottom navigation tabs (**Details** / **Preview**)
+- Details tab: clean card form with labeled fields and fixed action bar (Download PDF / Share / Reset)
+- Preview tab: live A4 preview with guides (8.5 cm limit, text area, free space), legend and stat cards
 - Typewriter / passbook-style monospace font (**Courier Prime** embedded in the HTML, offline)
 - **13 pt** font (auto-fit chhota hota hai agar details lambi ho; kabhi 13 pt se bada nahi)
 - Text hamesha page ke **top se 8.5 cm** ke andar rehta hai (red guide line se neeche nahi jata)
