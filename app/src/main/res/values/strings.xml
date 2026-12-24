@@ -1,4 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Mtools</string>
+    <string name="home_subtitle">Sab tools ek jagah</string>
+    <string name="home_version">v2.0</string>
+    <string name="home_heading">Tools</string>
+    <string name="home_question">Kaunsa tool use karna hai?</string>
+    <string name="home_footer">100% offline · koi internet nahi</string>
+    <string name="tool_open">Kholein →</string>
+    <string name="back">Back</string>
+    <string name="share_pdf">Share PDF</string>
 </resources>

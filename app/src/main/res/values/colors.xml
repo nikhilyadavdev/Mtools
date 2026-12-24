@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary">#1565C0</color>
+    <color name="primary_dark">#0D47A1</color>
+    <color name="primary_light">#1E88E5</color>
+    <color name="primary_tint">#E7F1FF</color>
+    <color name="bg">#F3F6FB</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="text">#17212E</color>
+    <color name="muted">#66758A</color>
+    <color name="outline">#D5DEEA</color>
+    <color name="green">#2E7D32</color>
+    <color name="green_tint">#E9F7EC</color>
+    <color name="green_outline">#BFE3C6</color>
+    <color name="orange">#C85A00</color>
+    <color name="orange_tint">#FFF4E6</color>
+    <color name="orange_outline">#FFD7AD</color>
+    <color name="red">#C62828</color>
+    <color name="red_tint">#FDECEC</color>
+    <color name="red_outline">#F2C4C4</color>
+    <color name="white">#FFFFFF</color>
+    <color name="hint">#9AA7B8</color>
+    <color name="input_bg">#FBFCFE</color>
+    <color name="divider">#E4EBF3</color>
+    <color name="blue_outline">#C9DCF5</color>
+</resources>

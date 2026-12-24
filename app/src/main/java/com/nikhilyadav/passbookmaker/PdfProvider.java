@@ -9,22 +9,23 @@ import android.net.Uri;
 import android.os.ParcelFileDescriptor;
 import android.provider.OpenableColumns;
 
+import com.nikhilyadav.passbookmaker.util.FileNames;
+
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
+import java.util.List;
 
 /**
- * Minimal read-only ContentProvider that exposes the generated PDF files
- * from the app cache so they can be shared through the Android share sheet.
+ * Read-only share provider plus writable camera-media provider under the same
+ * authority: content://.../share/<name> and content://.../media/<name>.
  */
 public class PdfProvider extends ContentProvider {
 
     public static final String AUTHORITY = "com.nikhilyadav.passbookmaker.files";
 
     public static Uri writeToCache(Context ctx, String name, byte[] data) throws Exception {
-        String safe = (name == null || name.trim().isEmpty()) ? "bank-details.pdf" : name.trim();
-        safe = safe.replaceAll("[^A-Za-z0-9._-]", "_");
-        if (!safe.toLowerCase().endsWith(".pdf")) safe = safe + ".pdf";
+        String safe = FileNames.safePdfName(name, "bank-details.pdf");
         File dir = new File(ctx.getCacheDir(), "share");
         if (!dir.exists() && !dir.mkdirs()) throw new Exception("Cannot create cache dir");
         File f = new File(dir, safe);
@@ -37,14 +38,36 @@ public class PdfProvider extends ContentProvider {
         return new Uri.Builder()
                 .scheme("content")
                 .authority(AUTHORITY)
+                .appendPath("share")
                 .appendPath(safe)
                 .build();
     }
 
-    private File fileFor(Uri uri) {
-        String name = uri.getLastPathSegment();
-        if (name == null || name.isEmpty()) name = "bank-details.pdf";
-        return new File(new File(getContext().getCacheDir(), "share"), name);
+    public static Uri uriForMedia(File file) {
+        return new Uri.Builder()
+                .scheme("content")
+                .authority(AUTHORITY)
+                .appendPath("media")
+                .appendPath(file.getName())
+                .build();
+    }
+
+    private File resolve(Uri uri) throws FileNotFoundException {
+        List<String> segments = uri.getPathSegments();
+        if (segments == null || segments.size() < 2) {
+            throw new FileNotFoundException("Bad uri: " + uri);
+        }
+        String kind = segments.get(0);
+        String name = segments.get(segments.size() - 1);
+        if (!"share".equals(kind) && !"media".equals(kind)) {
+            throw new FileNotFoundException("Unknown kind: " + kind);
+        }
+        if (name == null || name.isEmpty() || name.contains("/") || name.contains("..")) {
+            throw new FileNotFoundException("Bad file name");
+        }
+        Context ctx = getContext();
+        if (ctx == null) throw new FileNotFoundException("No context");
+        return new File(new File(ctx.getCacheDir(), kind), name);
     }
 
     @Override
@@ -54,18 +77,44 @@ public class PdfProvider extends ContentProvider {
 
     @Override
     public String getType(Uri uri) {
-        return "application/pdf";
+        List<String> segments = uri.getPathSegments();
+        if (segments != null && segments.size() >= 2) {
+            String kind = segments.get(0);
+            String name = segments.get(segments.size() - 1);
+            if ("media".equals(kind)) return FileNames.mimeFor(name);
+            if ("share".equals(kind)) return "application/pdf";
+        }
+        return "application/octet-stream";
     }
 
     @Override
     public ParcelFileDescriptor openFile(Uri uri, String mode) throws FileNotFoundException {
-        return ParcelFileDescriptor.open(fileFor(uri), ParcelFileDescriptor.MODE_READ_ONLY);
+        File f = resolve(uri);
+        String kind = uri.getPathSegments().get(0);
+        if (!"media".equals(kind)) {
+            return ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY);
+        }
+        int flags = ParcelFileDescriptor.MODE_READ_ONLY;
+        if (mode != null && mode.contains("w")) {
+            File parent = f.getParentFile();
+            if (parent != null && !parent.exists()) parent.mkdirs();
+            flags = ParcelFileDescriptor.MODE_READ_WRITE
+                    | ParcelFileDescriptor.MODE_CREATE
+                    | ParcelFileDescriptor.MODE_TRUNCATE;
+        }
+        return ParcelFileDescriptor.open(f, flags);
     }
 
     @Override
     public Cursor query(Uri uri, String[] projection, String selection,
                         String[] selectionArgs, String sortOrder) {
-        File f = fileFor(uri);
+        File f;
+        String fallbackName = uri.getLastPathSegment();
+        try {
+            f = resolve(uri);
+        } catch (FileNotFoundException e) {
+            f = null;
+        }
         String[] cols = (projection != null)
                 ? projection
                 : new String[]{OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE};
@@ -74,9 +123,13 @@ public class PdfProvider extends ContentProvider {
         for (int i = 0; i < cols.length; i++) {
             String c = cols[i];
             outCols[i] = c;
-            if (OpenableColumns.DISPLAY_NAME.equals(c)) vals[i] = f.getName();
-            else if (OpenableColumns.SIZE.equals(c)) vals[i] = f.length();
-            else vals[i] = null;
+            if (OpenableColumns.DISPLAY_NAME.equals(c)) {
+                vals[i] = f != null ? f.getName() : fallbackName;
+            } else if (OpenableColumns.SIZE.equals(c)) {
+                vals[i] = (f != null && f.exists()) ? f.length() : 0L;
+            } else {
+                vals[i] = null;
+            }
         }
         MatrixCursor cur = new MatrixCursor(outCols, 1);
         cur.addRow(vals);

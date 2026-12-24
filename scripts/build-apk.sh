@@ -98,6 +98,7 @@ echo "==> aapt2 compile + link"
 
 echo "==> javac"
 find "$APP/java" -name '*.java' > "$BUILD/sources.txt"
+find "$BUILD/gen" -name '*.java' >> "$BUILD/sources.txt"
 javac -source 8 -target 8 -Xlint:-options -encoding UTF-8 \
   -classpath "$ANDROID_JAR" -d "$BUILD/classes" @"$BUILD/sources.txt"
 
