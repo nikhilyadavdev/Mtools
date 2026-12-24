@@ -64,11 +64,16 @@
     <string name="slot2_title">Image 2 · Back</string>
     <string name="slot_ready">Ready to arrange</string>
     <string name="slot_empty_status">Add karein</string>
+    <string name="slot_status_info">%1$s · %2$d×%3$d</string>
+    <string name="orientation_landscape">Landscape</string>
+    <string name="orientation_portrait">Portrait</string>
+    <string name="orientation_square">Square</string>
     <string name="slot_empty_hint">Gallery se chunein ya camera se lein</string>
     <string name="btn_gallery">Gallery</string>
     <string name="btn_camera">Camera</string>
     <string name="btn_crop">Crop</string>
     <string name="btn_replace">Replace</string>
+    <string name="replace_title">Replace image</string>
     <string name="btn_remove">Remove</string>
     <string name="idpdf_hint">Dono side add karke crop karein, phir A4 par arrange karein.</string>
     <string name="btn_arrange">Arrange on A4 →</string>

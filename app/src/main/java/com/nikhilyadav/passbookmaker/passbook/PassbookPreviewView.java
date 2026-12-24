@@ -94,7 +94,13 @@ public class PassbookPreviewView extends View {
 
         canvas.save();
         canvas.clipRect(pageRect);
-        float pxPerMm = w / A4.WIDTH_MM;
+        float pxPerMm = Math.min(pageRect.width() / A4.WIDTH_MM,
+                pageRect.height() / A4.HEIGHT_MM);
+        float drawW = A4.WIDTH_MM * pxPerMm;
+        float drawH = A4.HEIGHT_MM * pxPerMm;
+        float offsetX = pageRect.left + (pageRect.width() - drawW) / 2f;
+        float offsetY = pageRect.top + (pageRect.height() - drawH) / 2f;
+        canvas.translate(offsetX, offsetY);
         canvas.scale(pxPerMm, pxPerMm);
         PassbookPageRenderer.draw(canvas, layout, textPaint, watermark, mono, true);
         canvas.restore();

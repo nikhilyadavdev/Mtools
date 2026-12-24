@@ -71,6 +71,7 @@ app/src/main/
       PassbookPageRenderer.java, PassbookPreviewView.java, PassbookPdfWriter.java
     idpdf/
       IdPdfActivity.java                  <- 2 slots, gallery/camera, crop handoff
+      SlotSession.java                    <- pure slot/crop transaction state
       ImageUtils.java                     <- decode + EXIF, rotate, crop, temp PNG
       CropActivity.java, CropView.java    <- crop UI
       ArrangeActivity.java, ArrangeView.java <- arrange on A4
@@ -121,7 +122,7 @@ D8_JAR=/path/to/r8-9.6.3.jar \
 
 ```bash
 bash scripts/run-tests.sh
-# -> All tests passed (14 tests)
+# -> All tests passed (20 tests)
 ```
 
 ## Notes

@@ -1,6 +1,8 @@
 package com.nikhilyadav.passbookmaker.idpdf;
 
+import android.app.AlertDialog;
 import android.content.ClipData;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -30,10 +32,8 @@ public class IdPdfActivity extends BaseToolActivity {
     public static final int REQ_CAMERA_2 = 104;
     public static final int REQ_CROP = 105;
 
-    private final String[] sourcePath = new String[2];
-    private final String[] croppedPath = new String[2];
-
-    private File pendingCameraFile;
+    private final SlotSession session = new SlotSession();
+    private String pendingCameraPath;
 
     private final ImageView[] thumbs = new ImageView[2];
     private final Bitmap[] thumbBitmaps = new Bitmap[2];
@@ -48,6 +48,9 @@ public class IdPdfActivity extends BaseToolActivity {
 
     private static final String STATE_SOURCE = "state_source";
     private static final String STATE_CROPPED = "state_cropped";
+    private static final String STATE_PENDING_SOURCE = "state_pending_source";
+    private static final String STATE_PENDING_SLOT = "state_pending_slot";
+    private static final String STATE_CAMERA_PATH = "state_camera_path";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -60,29 +63,57 @@ public class IdPdfActivity extends BaseToolActivity {
                 getString(R.string.idpdf_subtitle),
                 getString(R.string.idpdf_badge));
         bindViews();
-        if (savedInstanceState != null) restoreSlotState(savedInstanceState);
+        if (savedInstanceState != null) restoreState(savedInstanceState);
         refreshSlots();
     }
 
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
-        outState.putStringArray(STATE_SOURCE, sourcePath);
-        outState.putStringArray(STATE_CROPPED, croppedPath);
+        String[] sources = new String[]{session.source(0), session.source(1)};
+        String[] cropped = new String[]{session.cropped(0), session.cropped(1)};
+        outState.putStringArray(STATE_SOURCE, sources);
+        outState.putStringArray(STATE_CROPPED, cropped);
+        outState.putString(STATE_PENDING_SOURCE, session.pendingStagedSource());
+        outState.putInt(STATE_PENDING_SLOT, session.pendingCropSlot());
+        outState.putString(STATE_CAMERA_PATH, pendingCameraPath);
     }
 
-    private void restoreSlotState(Bundle state) {
+    private void restoreState(Bundle state) {
         String[] savedSource = state.getStringArray(STATE_SOURCE);
         String[] savedCropped = state.getStringArray(STATE_CROPPED);
         for (int i = 0; i < 2; i++) {
+            String src = null;
+            String crop = null;
             if (savedSource != null && i < savedSource.length && savedSource[i] != null
                     && new File(savedSource[i]).exists()) {
-                sourcePath[i] = savedSource[i];
+                src = savedSource[i];
             }
             if (savedCropped != null && i < savedCropped.length && savedCropped[i] != null
                     && new File(savedCropped[i]).exists()) {
-                croppedPath[i] = savedCropped[i];
+                crop = savedCropped[i];
             }
+            session.restoreSlot(i, src, crop);
+        }
+
+        int pendingSlot = state.getInt(STATE_PENDING_SLOT, -1);
+        String pendingSource = state.getString(STATE_PENDING_SOURCE);
+        if (pendingSlot >= 0 && pendingSlot <= 1) {
+            boolean validPending = pendingSource != null
+                    ? new File(pendingSource).exists()
+                    : session.source(pendingSlot) != null;
+            if (validPending) {
+                session.restorePending(pendingSource, pendingSlot);
+            } else if (pendingSource != null) {
+                deleteQuietly(pendingSource);
+            }
+        } else if (pendingSource != null) {
+            deleteQuietly(pendingSource);
+        }
+
+        String cameraPath = state.getString(STATE_CAMERA_PATH);
+        if (cameraPath != null && new File(cameraPath).exists()) {
+            pendingCameraPath = cameraPath;
         }
     }
 
@@ -134,7 +165,7 @@ public class IdPdfActivity extends BaseToolActivity {
             btnReplace[i].setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    launchGallery(slot);
+                    showReplaceDialog(slot);
                 }
             });
             btnRemove[i].setOnClickListener(new View.OnClickListener() {
@@ -148,13 +179,33 @@ public class IdPdfActivity extends BaseToolActivity {
         btnArrange.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                if (!hasAnyCropped()) return;
+                if (!session.hasAnyCropped()) return;
                 Intent arrange = new Intent(IdPdfActivity.this, ArrangeActivity.class);
-                arrange.putExtra(ArrangeActivity.EXTRA_FRONT_PATH, croppedPath[0]);
-                arrange.putExtra(ArrangeActivity.EXTRA_BACK_PATH, croppedPath[1]);
+                arrange.putExtra(ArrangeActivity.EXTRA_FRONT_PATH, session.cropped(0));
+                arrange.putExtra(ArrangeActivity.EXTRA_BACK_PATH, session.cropped(1));
                 startActivity(arrange);
             }
         });
+    }
+
+    private void showReplaceDialog(final int slot) {
+        CharSequence[] options = new CharSequence[]{
+                getString(R.string.btn_gallery),
+                getString(R.string.btn_camera)
+        };
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.replace_title)
+                .setItems(options, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        if (which == 0) {
+                            launchGallery(slot);
+                        } else {
+                            launchCamera(slot);
+                        }
+                    }
+                })
+                .show();
     }
 
     private void launchGallery(int slot) {
@@ -184,23 +235,43 @@ public class IdPdfActivity extends BaseToolActivity {
                 snack("Camera app nahi mila");
                 return;
             }
-            pendingCameraFile = file;
             startActivityForResult(take, slot == 0 ? REQ_CAMERA_1 : REQ_CAMERA_2);
+            pendingCameraPath = file.getAbsolutePath();
         } catch (Exception e) {
+            pendingCameraPath = null;
             if (file != null) file.delete();
             snack("Camera app nahi mila");
         }
     }
 
     private void openCrop(int slot) {
-        if (sourcePath[slot] == null) {
+        String source = session.source(slot);
+        if (source == null) {
             snack("Pehle image add karein");
             return;
         }
+        String stale = session.beginRecrop(slot);
+        if (stale != null && !stale.equals(source)) deleteQuietly(stale);
+        launchCrop(slot, source);
+    }
+
+    private void startStagedCrop(int slot, String stagedPath) {
+        String stale = session.stageNewSource(slot, stagedPath);
+        if (stale != null && !stale.equals(stagedPath)) deleteQuietly(stale);
+        launchCrop(slot, stagedPath);
+    }
+
+    private void launchCrop(int slot, String source) {
         Intent intent = new Intent(this, CropActivity.class);
-        intent.putExtra(EXTRA_SOURCE_PATH, sourcePath[slot]);
+        intent.putExtra(EXTRA_SOURCE_PATH, source);
         intent.putExtra(EXTRA_SLOT, slot);
-        startActivityForResult(intent, REQ_CROP);
+        try {
+            startActivityForResult(intent, REQ_CROP);
+        } catch (Exception e) {
+            String staged = session.discardPendingCrop();
+            if (staged != null && !staged.equals(session.source(slot))) deleteQuietly(staged);
+            snack("Crop screen nahi khula");
+        }
     }
 
     @Override
@@ -216,13 +287,14 @@ public class IdPdfActivity extends BaseToolActivity {
 
         if (requestCode == REQ_CAMERA_1 || requestCode == REQ_CAMERA_2) {
             int slot = requestCode == REQ_CAMERA_1 ? 0 : 1;
-            File file = pendingCameraFile;
-            pendingCameraFile = null;
-            if (resultCode != RESULT_OK || file == null) {
-                if (file != null) file.delete();
+            String cameraPath = pendingCameraPath;
+            pendingCameraPath = null;
+            File file = cameraPath == null ? null : new File(cameraPath);
+            if (resultCode != RESULT_OK) {
+                if (file != null && file.exists()) file.delete();
                 return;
             }
-            if (!file.exists()) {
+            if (file == null || !file.exists()) {
                 snack("Image load nahi hui");
                 return;
             }
@@ -231,86 +303,78 @@ public class IdPdfActivity extends BaseToolActivity {
         }
 
         if (requestCode == REQ_CROP) {
-            if (resultCode != RESULT_OK || data == null) return;
+            if (resultCode != RESULT_OK || data == null) {
+                String staged = session.discardPendingCrop();
+                if (staged != null) deleteQuietly(staged);
+                return;
+            }
             String newPath = data.getStringExtra(EXTRA_CROPPED_PATH);
-            int slot = data.getIntExtra(EXTRA_SLOT, -1);
-            if (slot < 0 || slot > 1 || newPath == null || newPath.isEmpty()) return;
-            String old = croppedPath[slot];
-            if (old != null && !old.equals(newPath)) deleteQuietly(old);
-            croppedPath[slot] = newPath;
+            if (newPath == null || newPath.isEmpty()) {
+                String staged = session.discardPendingCrop();
+                if (staged != null) deleteQuietly(staged);
+                return;
+            }
+            SlotSession.Commit commit = session.commitCrop(newPath);
+            if (commit == null) {
+                deleteQuietly(newPath);
+                return;
+            }
+            for (String path : commit.pathsToDelete) deleteQuietly(path);
             refreshSlots();
         }
     }
 
     private void handlePickedUri(int slot, Uri uri) {
         Bitmap bmp = null;
+        String tempPath = null;
         try {
             bmp = ImageUtils.decodeUri(this, uri, 2048);
-            String path = ImageUtils.saveTempPng(this, bmp, "src" + (slot + 1));
+            tempPath = ImageUtils.saveTempPng(this, bmp, "src" + (slot + 1));
             bmp.recycle();
             bmp = null;
-            replaceSource(slot, path);
-            openCrop(slot);
+            startStagedCrop(slot, tempPath);
         } catch (Exception e) {
             if (bmp != null) bmp.recycle();
+            if (tempPath != null) deleteQuietly(tempPath);
             snack("Image load nahi hui");
         }
     }
 
     private void handleCameraFile(int slot, File file) {
         Bitmap bmp = null;
+        String tempPath = null;
         try {
             bmp = ImageUtils.decodeFile(file.getAbsolutePath(), 2048);
-            String path = ImageUtils.saveTempPng(this, bmp, "src" + (slot + 1));
+            tempPath = ImageUtils.saveTempPng(this, bmp, "src" + (slot + 1));
             bmp.recycle();
             bmp = null;
             file.delete();
-            replaceSource(slot, path);
-            openCrop(slot);
+            startStagedCrop(slot, tempPath);
         } catch (Exception e) {
             if (bmp != null) bmp.recycle();
+            if (tempPath != null) deleteQuietly(tempPath);
             file.delete();
             snack("Image load nahi hui");
         }
     }
 
-    private void replaceSource(int slot, String newSource) {
-        String oldSource = sourcePath[slot];
-        String oldCropped = croppedPath[slot];
-        if (oldSource != null && !oldSource.equals(newSource)) deleteQuietly(oldSource);
-        if (oldCropped != null && !oldCropped.equals(newSource)) deleteQuietly(oldCropped);
-        sourcePath[slot] = newSource;
-        croppedPath[slot] = null;
-        refreshSlots();
-    }
-
     private void removeSlot(int slot) {
-        String src = sourcePath[slot];
-        String crop = croppedPath[slot];
-        sourcePath[slot] = null;
-        croppedPath[slot] = null;
-        if (src != null && !src.equals(crop)) deleteQuietly(src);
-        if (crop != null) deleteQuietly(crop);
+        for (String path : session.removeSlot(slot)) deleteQuietly(path);
         refreshSlots();
-    }
-
-    private boolean hasAnyCropped() {
-        return croppedPath[0] != null || croppedPath[1] != null;
     }
 
     private void refreshSlots() {
-        boolean anyCropped = false;
         for (int i = 0; i < 2; i++) {
-            boolean hasSource = sourcePath[i] != null;
-            boolean hasCropped = croppedPath[i] != null;
-            if (hasCropped) anyCropped = true;
+            boolean hasSource = session.source(i) != null;
+            boolean hasCropped = session.cropped(i) != null;
 
+            int[] dims = new int[2];
             Bitmap thumb = null;
-            if (hasCropped) thumb = decodeThumb(croppedPath[i]);
+            if (hasCropped) thumb = decodeThumb(session.cropped(i), dims);
             if (hasCropped && thumb == null) {
-                croppedPath[i] = null;
+                String bad = session.clearCropped(i);
+                if (bad != null) deleteQuietly(bad);
                 hasCropped = false;
-                anyCropped = hasAnyCropped();
             }
 
             if (thumb != null) {
@@ -331,7 +395,16 @@ public class IdPdfActivity extends BaseToolActivity {
                 empties[i].setVisibility(View.VISIBLE);
             }
 
-            statuses[i].setText(hasCropped ? R.string.slot_ready : R.string.slot_empty_status);
+            if (hasCropped) {
+                if (dims[0] > 0 && dims[1] > 0) {
+                    statuses[i].setText(slotInfoText(dims[0], dims[1]));
+                } else {
+                    statuses[i].setText(R.string.slot_ready);
+                }
+            } else {
+                statuses[i].setText(R.string.slot_empty_status);
+            }
+
             setVisible(btnGallery[i], !hasSource);
             setVisible(btnCamera[i], !hasSource);
             setVisible(btnCrop[i], hasSource);
@@ -339,19 +412,33 @@ public class IdPdfActivity extends BaseToolActivity {
             setVisible(btnRemove[i], hasCropped);
         }
 
-        // Recompute after any failed thumbnail decode above.
-        anyCropped = hasAnyCropped();
+        boolean anyCropped = session.hasAnyCropped();
         btnArrange.setEnabled(anyCropped);
         btnArrange.setAlpha(anyCropped ? 1f : 0.45f);
         btnArrange.setText(R.string.btn_arrange);
     }
 
-    private Bitmap decodeThumb(String path) {
+    private String slotInfoText(int width, int height) {
+        int orientationRes;
+        if (width > height) {
+            orientationRes = R.string.orientation_landscape;
+        } else if (height > width) {
+            orientationRes = R.string.orientation_portrait;
+        } else {
+            orientationRes = R.string.orientation_square;
+        }
+        return getString(R.string.slot_status_info,
+                getString(orientationRes), width, height);
+    }
+
+    private Bitmap decodeThumb(String path, int[] dims) {
         try {
             BitmapFactory.Options bounds = new BitmapFactory.Options();
             bounds.inJustDecodeBounds = true;
             BitmapFactory.decodeFile(path, bounds);
             if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null;
+            dims[0] = bounds.outWidth;
+            dims[1] = bounds.outHeight;
             BitmapFactory.Options opts = new BitmapFactory.Options();
             opts.inSampleSize = ImageMath.sampleSizeFor(bounds.outWidth, bounds.outHeight, 512);
             return BitmapFactory.decodeFile(path, opts);

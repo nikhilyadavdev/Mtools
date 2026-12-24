@@ -85,6 +85,11 @@ public class CropView extends View {
         invalidate();
     }
 
+    private float minSideNormalized() {
+        if (bitmap == null || bitmap.isRecycled()) return MIN_SIDE;
+        return ImageMath.minCropFraction(bitmap.getWidth(), bitmap.getHeight());
+    }
+
     public Bitmap getBitmap() {
         return bitmap;
     }
@@ -268,7 +273,7 @@ public class CropView extends View {
                 if (mode == MODE_CORNER) {
                     float nx = (x - dispLeft) / dispW;
                     float ny = (y - dispTop) / dispH;
-                    crop = CropMath.resizeCorner(crop, activeCorner, nx, ny, MIN_SIDE);
+                    crop = CropMath.resizeCorner(crop, activeCorner, nx, ny, minSideNormalized());
                     lastX = x;
                     lastY = y;
                     invalidate();
@@ -277,7 +282,7 @@ public class CropView extends View {
                 if (mode == MODE_MOVE) {
                     float dx = (x - lastX) / dispW;
                     float dy = (y - lastY) / dispH;
-                    crop = CropMath.move(crop, dx, dy, MIN_SIDE);
+                    crop = CropMath.move(crop, dx, dy, minSideNormalized());
                     lastX = x;
                     lastY = y;
                     invalidate();

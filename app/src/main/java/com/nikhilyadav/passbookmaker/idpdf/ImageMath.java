@@ -14,4 +14,14 @@ public final class ImageMath {
         while (longest / sample > maxDim) sample *= 2;
         return sample;
     }
+
+    /**
+     * Minimum normalized crop side so each side of the crop stays at least
+     * 32 source pixels wide/tall. Clamped to (0, 1].
+     */
+    public static float minCropFraction(int width, int height) {
+        if (width <= 0 || height <= 0) return 0.05f;
+        float need = Math.max(32f / width, 32f / height);
+        return Math.max(0.001f, Math.min(1f, need));
+    }
 }

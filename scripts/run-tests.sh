@@ -13,5 +13,6 @@ javac -source 8 -target 8 -Xlint:-options -encoding UTF-8 -d "$OUT" \
   "$ROOT/app/src/main/java/com/nikhilyadav/passbookmaker/idpdf/PlacedImage.java" \
   "$ROOT/app/src/main/java/com/nikhilyadav/passbookmaker/idpdf/ArrangeMath.java" \
   "$ROOT/app/src/main/java/com/nikhilyadav/passbookmaker/idpdf/ImageMath.java" \
+  "$ROOT/app/src/main/java/com/nikhilyadav/passbookmaker/idpdf/SlotSession.java" \
   "$ROOT/tests/java/com/nikhilyadav/passbookmaker/AllTests.java"
 java -cp "$OUT" com.nikhilyadav.passbookmaker.AllTests

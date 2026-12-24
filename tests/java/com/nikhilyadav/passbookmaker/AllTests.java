@@ -5,6 +5,7 @@ import com.nikhilyadav.passbookmaker.idpdf.CropMath;
 import com.nikhilyadav.passbookmaker.idpdf.CropRect;
 import com.nikhilyadav.passbookmaker.idpdf.ImageMath;
 import com.nikhilyadav.passbookmaker.idpdf.PlacedImage;
+import com.nikhilyadav.passbookmaker.idpdf.SlotSession;
 import com.nikhilyadav.passbookmaker.passbook.PassbookFormModel;
 import com.nikhilyadav.passbookmaker.passbook.PassbookLayout;
 import com.nikhilyadav.passbookmaker.passbook.PassbookLayoutEngine;
@@ -277,6 +278,97 @@ public final class AllTests {
                 assertEq(1, ImageMath.sampleSizeFor(2048, 100, 2048), "already small");
                 assertEq(4, ImageMath.sampleSizeFor(5000, 3000, 2048), "5000x3000");
                 assertEq(1, ImageMath.sampleSizeFor(300, 200, 2048), "tiny");
+            }
+        });
+
+        test("ImageMath crop minimum fraction enforces 32 px on both sides", new Body() {
+            public void run() {
+                assertNear(32f / 2048f, ImageMath.minCropFraction(2048, 2048), 0.00001f,
+                        "2048 square");
+                assertNear(32f / 1024f, ImageMath.minCropFraction(2048, 1024), 0.00001f,
+                        "2048x1024 limited by short side");
+                assertNear(32f / 480f, ImageMath.minCropFraction(640, 480), 0.00001f,
+                        "640x480 limited by height");
+                assertNear(1f, ImageMath.minCropFraction(16, 16), 0.00001f,
+                        "tiny image clamps to 1");
+            }
+        });
+
+        test("slot session: cancelling a new image crop leaves slot empty and returns staged file", new Body() {
+            public void run() {
+                SlotSession s = new SlotSession();
+                assertEq(null, s.stageNewSource(0, "src1"), "no prior staged");
+                assertEq(null, s.source(0), "not committed before crop");
+                String discarded = s.discardPendingCrop();
+                assertEq("src1", discarded, "staged path returned for deletion");
+                assertEq(null, s.source(0), "source stays empty");
+                assertEq(null, s.cropped(0), "cropped stays empty");
+                assertFalse(s.hasAnyCropped(), "nothing arranged");
+            }
+        });
+
+        test("slot session: cancelling replacement crop keeps previous image intact", new Body() {
+            public void run() {
+                SlotSession s = new SlotSession();
+                s.stageNewSource(0, "src1");
+                SlotSession.Commit first = s.commitCrop("crop1");
+                assertTrue(first != null && first.pathsToDelete.isEmpty(), "first commit");
+
+                assertEq(null, s.stageNewSource(0, "src2"), "no prior staged");
+                assertEq("src1", s.source(0), "old source still committed");
+                assertEq("crop1", s.cropped(0), "old crop still committed");
+                assertEq("src2", s.discardPendingCrop(), "staged replacement returned");
+                assertEq("src1", s.source(0), "old source survives cancel");
+                assertEq("crop1", s.cropped(0), "old crop survives cancel");
+            }
+        });
+
+        test("slot session: replacement commit swaps files and deletes old pair", new Body() {
+            public void run() {
+                SlotSession s = new SlotSession();
+                s.stageNewSource(0, "src1");
+                s.commitCrop("crop1");
+                s.stageNewSource(0, "src2");
+                SlotSession.Commit commit = s.commitCrop("crop2");
+                assertTrue(commit != null, "commit returned");
+                assertEq(0, commit.slot, "slot");
+                assertEq("src2", commit.sourcePath, "new source");
+                assertEq("crop2", commit.croppedPath, "new crop");
+                assertEq(Arrays.asList("src1", "crop1"), commit.pathsToDelete, "old files deleted");
+                assertEq("src2", s.source(0), "source updated");
+                assertEq("crop2", s.cropped(0), "crop updated");
+                assertTrue(s.hasAnyCropped(), "has cropped");
+            }
+        });
+
+        test("slot session: recrop keeps source and replaces only old crop", new Body() {
+            public void run() {
+                SlotSession s = new SlotSession();
+                s.stageNewSource(1, "src2");
+                s.commitCrop("crop2");
+                assertEq(null, s.beginRecrop(1), "no staged source");
+                assertEq(null, s.discardPendingCrop(), "cancel recrop has nothing staged");
+                assertEq("src2", s.source(1), "source kept after recrop cancel");
+                assertEq("crop2", s.cropped(1), "old crop kept after recrop cancel");
+
+                s.beginRecrop(1);
+                SlotSession.Commit commit = s.commitCrop("crop2b");
+                assertTrue(commit != null, "recrop commit");
+                assertEq("src2", s.source(1), "source unchanged");
+                assertEq("crop2b", s.cropped(1), "new crop");
+                assertEq(Arrays.asList("crop2"), commit.pathsToDelete, "only old crop deleted");
+            }
+        });
+
+        test("slot session: removing a slot returns source and crop for deletion", new Body() {
+            public void run() {
+                SlotSession s = new SlotSession();
+                s.stageNewSource(0, "src1");
+                s.commitCrop("crop1");
+                assertEq(Arrays.asList("src1", "crop1"), s.removeSlot(0), "removed files");
+                assertEq(null, s.source(0), "source cleared");
+                assertEq(null, s.cropped(0), "crop cleared");
+                assertFalse(s.hasAnyCropped(), "no cropped left");
             }
         });
 
