@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ---------------------------------------------------------------------------
-# Builds PassbookMaker APK without Gradle / Android Studio.
+# Builds Mtools APK without Gradle / Android Studio.
 #
 # Needs:
 #   - JDK 17+ (javac, java, keytool)
@@ -19,11 +19,11 @@ APP="$ROOT/app/src/main"
 BUILD="$ROOT/build"
 OUT="$ROOT/dist"
 PKG="com.nikhilyadav.passbookmaker"
-VERSION_NAME="1.1"
-VERSION_CODE="2"
+VERSION_NAME="1.3"
+VERSION_CODE="4"
 MIN_SDK=24
 TARGET_SDK=34
-APK_NAME="PassbookMaker-${VERSION_NAME}.apk"
+APK_NAME="Mtools-${VERSION_NAME}.apk"
 
 # ---------- android.jar ----------
 if [ -z "${ANDROID_JAR:-}" ]; then
@@ -118,10 +118,13 @@ echo "==> zipalign"
 "$ZIPALIGN" -f 4 "$BUILD/unaligned.apk" "$BUILD/aligned.apk"
 
 echo "==> sign (debug key)"
-KS="$BUILD/debug.keystore"
-keytool -genkeypair -keystore "$KS" -storepass android -alias androiddebugkey \
-  -keypass android -keyalg RSA -keysize 2048 -validity 10000 \
-  -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1
+KS="${KEYSTORE:-$ROOT/keystore/mtools-debug.keystore}"
+mkdir -p "$(dirname "$KS")"
+if [ ! -f "$KS" ]; then
+  keytool -genkeypair -keystore "$KS" -storepass android -alias androiddebugkey \
+    -keypass android -keyalg RSA -keysize 2048 -validity 10000 \
+    -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1
+fi
 sign_run sign --ks "$KS" --ks-key-alias androiddebugkey \
   --ks-pass pass:android --key-pass pass:android \
   --out "$OUT/$APK_NAME" "$BUILD/aligned.apk"

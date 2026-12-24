@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "Passbook-maker"
+rootProject.name = "Mtools"
 include(":app")
