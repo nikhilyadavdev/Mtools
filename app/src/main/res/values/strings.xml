@@ -2,10 +2,23 @@
 <resources>
     <string name="app_name">Mtools</string>
     <string name="home_subtitle">Sab tools ek jagah</string>
-    <string name="home_version">v2.0</string>
+    <string name="home_version">v2.1</string>
     <string name="home_heading">Tools</string>
     <string name="home_question">Kaunsa tool use karna hai?</string>
-    <string name="home_footer">100% offline · koi internet nahi</string>
+    <string name="home_footer">Offline tools · updates GitHub Releases se</string>
+    <string name="update_title">Update available</string>
+    <string name="update_message">Mtools %1$s available hai (aapka %2$s). Abhi update karein?</string>
+    <string name="update_now">Update</string>
+    <string name="update_later">Baad me</string>
+    <string name="update_downloading_title">Downloading update</string>
+    <string name="update_downloading_message">Naya APK download ho raha hai…</string>
+    <string name="update_allow_title">Install permission chahiye</string>
+    <string name="update_allow_message">Android settings me Mtools ko is app ka APK install karne ki permission dein, phir Install par tap karein.</string>
+    <string name="update_open_settings">Settings kholein</string>
+    <string name="update_failed_title">Update download nahi hua</string>
+    <string name="update_failed_message">APK download/install nahi ho paya. Aap release page se manually update kar sakte hain.</string>
+    <string name="update_open_browser">Browser me kholein</string>
+    <string name="update_install_failed">APK install nahi ho paya. Browser se release page kholein.</string>
     <string name="tool_open">Kholein →</string>
     <string name="back">Back</string>
     <string name="share_pdf">Share PDF</string>

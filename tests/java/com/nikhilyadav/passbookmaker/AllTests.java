@@ -9,6 +9,8 @@ import com.nikhilyadav.passbookmaker.idpdf.SlotSession;
 import com.nikhilyadav.passbookmaker.passbook.PassbookFormModel;
 import com.nikhilyadav.passbookmaker.passbook.PassbookLayout;
 import com.nikhilyadav.passbookmaker.passbook.PassbookLayoutEngine;
+import com.nikhilyadav.passbookmaker.update.UpdateRelease;
+import com.nikhilyadav.passbookmaker.update.VersionCompare;
 import com.nikhilyadav.passbookmaker.util.FileNames;
 
 import java.util.ArrayList;
@@ -369,6 +371,47 @@ public final class AllTests {
                 assertEq(null, s.source(0), "source cleared");
                 assertEq(null, s.cropped(0), "crop cleared");
                 assertFalse(s.hasAnyCropped(), "no cropped left");
+            }
+        });
+
+        test("version compare: newer release tags are detected", new Body() {
+            public void run() {
+                assertTrue(VersionCompare.isNewer("v2.1", "2.0"), "v2.1 > 2.0");
+                assertTrue(VersionCompare.isNewer("2.0.1", "2.0"), "2.0.1 > 2.0");
+                assertTrue(VersionCompare.isNewer("v2.10", "2.9"), "v2.10 > 2.9");
+                assertTrue(VersionCompare.isNewer("v3", "2.99"), "v3 > 2.99");
+                assertTrue(VersionCompare.isNewer("v2.2-beta", "2.1"), "v2.2-beta > 2.1");
+                assertFalse(VersionCompare.isNewer("v2.1", "2.1"), "same version");
+                assertFalse(VersionCompare.isNewer("v2.1.0", "2.1"), "trailing zero equal");
+                assertFalse(VersionCompare.isNewer("v2.1-beta", "2.1"), "prerelease equal");
+                assertFalse(VersionCompare.isNewer("v2.0", "2.1"), "older release");
+            }
+        });
+
+        test("version compare: blank or malformed tags are never newer", new Body() {
+            public void run() {
+                assertFalse(VersionCompare.isNewer(null, "2.1"), "null latest");
+                assertFalse(VersionCompare.isNewer("", "2.1"), "blank latest");
+                assertFalse(VersionCompare.isNewer("v", "2.1"), "bare v");
+                assertFalse(VersionCompare.isNewer("latest", "2.1"), "non numeric");
+                assertFalse(VersionCompare.isNewer("2.x", "2.1"), "bad segment");
+                assertFalse(VersionCompare.isNewer("2..1", "2.0"), "empty segment");
+                assertFalse(VersionCompare.isNewer("2.1", null), "null current");
+                assertFalse(VersionCompare.isNewer("2.1", ""), "blank current");
+            }
+        });
+
+        test("update release model exposes asset and page details", new Body() {
+            public void run() {
+                UpdateRelease r = new UpdateRelease("v2.1",
+                        "https://example.com/Mtools-2.1.apk",
+                        "https://example.com/release", "notes");
+                assertEq("v2.1", r.version(), "version");
+                assertEq("https://example.com/Mtools-2.1.apk", r.apkUrl(), "apk url");
+                assertEq("https://example.com/release", r.pageUrl(), "page url");
+                assertEq("notes", r.notes(), "notes");
+                assertTrue(r.hasApk(), "has apk");
+                assertFalse(new UpdateRelease("v2.1", null, null, null).hasApk(), "missing apk");
             }
         });
 

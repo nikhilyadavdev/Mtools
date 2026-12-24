@@ -31,8 +31,10 @@ public class PassbookActivity extends BaseToolActivity {
     private TextView btnPdf;
     private TextView btnShare;
 
-    private TextView tabDetails;
-    private TextView tabPreview;
+    private View tabDetails;
+    private View tabPreview;
+    private TextView tabDetailsLabel;
+    private TextView tabPreviewLabel;
     private View tabDetailsTile;
     private View tabPreviewTile;
     private View tabDetailsIcon;
@@ -91,6 +93,8 @@ public class PassbookActivity extends BaseToolActivity {
 
         tabDetails = findViewById(R.id.tab_details);
         tabPreview = findViewById(R.id.tab_preview);
+        tabDetailsLabel = findViewById(R.id.tab_details_label);
+        tabPreviewLabel = findViewById(R.id.tab_preview_label);
         tabDetailsTile = findViewById(R.id.tab_details_tile);
         tabPreviewTile = findViewById(R.id.tab_preview_tile);
         tabDetailsIcon = findViewById(R.id.tab_details_icon);
@@ -226,8 +230,8 @@ public class PassbookActivity extends BaseToolActivity {
     private void selectTab(boolean previewTab) {
         panelDetails.setVisibility(previewTab ? View.GONE : View.VISIBLE);
         panelPreview.setVisibility(previewTab ? View.VISIBLE : View.GONE);
-        styleTab(tabDetails, tabDetailsTile, tabDetailsIcon, !previewTab);
-        styleTab(tabPreview, tabPreviewTile, tabPreviewIcon, previewTab);
+        styleTab(tabDetailsLabel, tabDetailsTile, tabDetailsIcon, !previewTab);
+        styleTab(tabPreviewLabel, tabPreviewTile, tabPreviewIcon, previewTab);
         scroll.scrollTo(0, 0);
         if (previewTab) render();
     }

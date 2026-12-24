@@ -1,5 +1,11 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
+}
+
+val versionProps = Properties().apply {
+    rootProject.file("version.properties").inputStream().use { load(it) }
 }
 
 android {
@@ -10,8 +16,8 @@ android {
         applicationId = "com.nikhilyadav.passbookmaker"
         minSdk = 24
         targetSdk = 34
-        versionCode = 5
-        versionName = "2.0"
+        versionCode = versionProps.getProperty("VERSION_CODE").toInt()
+        versionName = versionProps.getProperty("VERSION_NAME")
     }
 
     buildTypes {

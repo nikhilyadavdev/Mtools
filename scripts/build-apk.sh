@@ -19,8 +19,13 @@ APP="$ROOT/app/src/main"
 BUILD="$ROOT/build"
 OUT="$ROOT/dist"
 PKG="com.nikhilyadav.passbookmaker"
-VERSION_NAME="2.0"
-VERSION_CODE="5"
+VERSION_FILE="$ROOT/version.properties"
+VERSION_NAME="$(sed -n 's/^VERSION_NAME=//p' "$VERSION_FILE" | tr -d '\r' | head -n 1)"
+VERSION_CODE="$(sed -n 's/^VERSION_CODE=//p' "$VERSION_FILE" | tr -d '\r' | head -n 1)"
+if [ -z "$VERSION_NAME" ] || [ -z "$VERSION_CODE" ]; then
+  echo "ERROR: version.properties must define VERSION_NAME and VERSION_CODE" >&2
+  exit 1
+fi
 MIN_SDK=24
 TARGET_SDK=34
 APK_NAME="Mtools-${VERSION_NAME}.apk"
@@ -67,6 +72,7 @@ d8_run() {
   elif [ -n "${D8_BIN:-}" ]; then "$D8_BIN" "$@"
   else
     local c; c="$(command -v d8 2>/dev/null || true)"
+    [ -n "$c" ] || c="$(pick d8 "$BT"/*/d8 || true)"
     [ -n "$c" ] && "$c" "$@" || { echo "ERROR: d8 not found (set D8_JAR or D8_BIN)" >&2; return 1; }
   fi
 }

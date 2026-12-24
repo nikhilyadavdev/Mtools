@@ -17,8 +17,9 @@ import java.io.FileOutputStream;
 import java.util.List;
 
 /**
- * Read-only share provider plus writable camera-media provider under the same
- * authority: content://.../share/<name> and content://.../media/<name>.
+ * Read-only share/update provider plus writable camera-media provider under
+ * the same authority: content://.../share/<name>, content://.../media/<name>
+ * and content://.../update/<name>.
  */
 public class PdfProvider extends ContentProvider {
 
@@ -59,7 +60,7 @@ public class PdfProvider extends ContentProvider {
         }
         String kind = segments.get(0);
         String name = segments.get(segments.size() - 1);
-        if (!"share".equals(kind) && !"media".equals(kind)) {
+        if (!"share".equals(kind) && !"media".equals(kind) && !"update".equals(kind)) {
             throw new FileNotFoundException("Unknown kind: " + kind);
         }
         if (name == null || name.isEmpty() || name.contains("/") || name.contains("..")) {
@@ -83,6 +84,7 @@ public class PdfProvider extends ContentProvider {
             String name = segments.get(segments.size() - 1);
             if ("media".equals(kind)) return FileNames.mimeFor(name);
             if ("share".equals(kind)) return "application/pdf";
+            if ("update".equals(kind)) return "application/vnd.android.package-archive";
         }
         return "application/octet-stream";
     }

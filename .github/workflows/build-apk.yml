@@ -1,9 +1,16 @@
-name: Build APK
+name: Build and Release APK
 
 on:
   push:
     branches: [ main ]
   workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-main
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -17,16 +24,66 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v3
-        with:
-          gradle-version: '8.9'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
 
-      - name: Build debug APK
-        run: gradle :app:assembleDebug --no-daemon
+      - name: Install Android 34 platform and build-tools
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager --install "platforms;android-34" "build-tools;34.0.0"
 
-      - name: Upload APK
+      - name: Select Android SDK paths
+        run: |
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          test -f "$SDK/platforms/android-34/android.jar"
+          test -x "$SDK/build-tools/34.0.0/aapt2"
+          {
+            echo "ANDROID_HOME=$SDK"
+            echo "ANDROID_SDK_ROOT=$SDK"
+            echo "ANDROID_JAR=$SDK/platforms/android-34/android.jar"
+            echo "PATH=$SDK/build-tools/34.0.0:$PATH"
+          } >> "$GITHUB_ENV"
+
+      - name: Run domain tests
+        run: bash scripts/run-tests.sh
+
+      - name: Build signed APK
+        run: bash scripts/build-apk.sh
+
+      - name: Read version
+        id: version
+        run: |
+          VERSION_NAME="$(sed -n 's/^VERSION_NAME=//p' version.properties | tr -d '\r' | head -n 1)"
+          test -n "$VERSION_NAME"
+          test -f "dist/Mtools-${VERSION_NAME}.apk"
+          echo "version=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION_NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Verify APK signature
+        run: apksigner verify --verbose --print-certs "dist/Mtools-${{ steps.version.outputs.version }}.apk" | sed -n '1,12p'
+
+      - name: Upload workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Mtools-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: Mtools-${{ steps.version.outputs.version }}-apk
+          path: dist/Mtools-${{ steps.version.outputs.version }}.apk
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION_NAME: ${{ steps.version.outputs.version }}
+        run: |
+          APK="dist/Mtools-${VERSION_NAME}.apk"
+          test -f "$APK"
+          NOTES_FILE="release-notes.md"
+          if [ ! -f "$NOTES_FILE" ]; then
+            printf 'Mtools %s\n' "$VERSION_NAME" > "$NOTES_FILE"
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --clobber
+            gh release edit "$TAG" --title "Mtools ${TAG}" --notes-file "$NOTES_FILE" --latest
+          else
+            gh release create "$TAG" "$APK" --title "Mtools ${TAG}" --notes-file "$NOTES_FILE" --latest
+          fi

@@ -3,6 +3,7 @@ build/
 app/build/
 dist/
 *.keystore
+!keystore/mtools-debug.keystore
 local.properties
 .idea/
 *.iml

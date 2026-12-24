@@ -3,14 +3,18 @@
 Do offline tools ek app me — **Passbook Maker** (bank account details se passbook-style A4 PDF)
 aur **Image to A4 PDF** (1–2 images ko crop karke A4 page par arrange karke single-page PDF).
 Poori UI native Android framework (Java + custom Views/Canvas) me hai: koi WebView nahi, koi
-third-party library nahi.
+third-party library nahi. App GitHub Releases se naya version check karke in-app update kar
+sakti hai; saare tests/builds/releases GitHub Actions me hote hain.
 
 ## Features
 
 ### Home
 
 - **Tools grid**: 2-column cards, `ToolRegistry` se banti hai (har tool ka icon, title, subtitle)
-- Har card par tap karke tool khulta hai; gradient app bar, offline footer
+- Har card par tap karke tool khulta hai; gradient app bar, installed version badge, footer
+- **Auto-update**: launch par GitHub Releases API se latest release check hota hai; agar naya
+  version hai to dialog → APK in-app download → Android installer. Offline ya error par chupchap
+  skip; "Baad me" se prompt band
 
 ### Tool 1 — Passbook Maker
 
@@ -45,11 +49,16 @@ third-party library nahi.
 
 ### Common
 
-- **100% offline**: koi INTERNET permission nahi; CAMERA permission bhi nahi (system camera app
+- **Tools offline**: dono tools bina internet ke kaam karte hain; network sirf optional GitHub
+  Release update check/download ke liye use hota hai. CAMERA permission nahi (system camera app
   ko `ACTION_IMAGE_CAPTURE` + writable content URI se invoke karta hai)
-- Sirf `WRITE_EXTERNAL_STORAGE` (`maxSdkVersion=28`), Downloads save ke liye purane Android par
+- Permissions: `INTERNET` (update check/download only), `REQUEST_INSTALL_PACKAGES` (downloaded
+  APK installer), aur `WRITE_EXTERNAL_STORAGE` (`maxSdkVersion=28`, Downloads save ke liye purane
+  Android par)
 - Package ID `com.nikhilyadav.passbookmaker` (same rehta hai taaki existing install par update ho
   sake), app label **Mtools**; minSdk 24, target/compileSdk 34, Java 8
+- Version single source: `version.properties` (`VERSION_NAME`, `VERSION_CODE`); Home badge
+  installed `versionName` dikhata hai
 
 ## Project structure
 
@@ -63,7 +72,12 @@ app/src/main/
     HomeActivity.java                     <- tools grid (ToolRegistry se)
     BaseToolActivity.java                 <- shared toolbar, snackbar, save/share PDF
     ToolSpec.java, ToolRegistry.java      <- tool registration
-    PdfProvider.java                      <- share/media ContentProvider
+    PdfProvider.java                      <- share/media/update ContentProvider
+    update/
+      VersionCompare.java                 <- numeric release tag comparison
+      UpdateRelease.java                  <- release metadata model
+      GitHubReleases.java                 <- GitHub Releases API fetch/parse
+      UpdateManager.java                  <- update dialog, download, installer launch
     util/A4.java, FileNames.java, PdfStore.java
     passbook/
       PassbookActivity.java               <- form, tabs, live preview, export
@@ -78,11 +92,14 @@ app/src/main/
       ImagePdfWriter.java                 <- A4 PDF writer
       CropRect.java, CropMath.java, ImageMath.java, PlacedImage.java, ArrangeMath.java
   res/layout/, res/drawable/, res/values/  <- XML layouts, shapes/vectors, strings/colors
+version.properties                      <- VERSION_NAME / VERSION_CODE single source
+release-notes.md                        <- GitHub Release notes (in-app dialog me bhi dikhte hain)
+keystore/mtools-debug.keystore          <- stable debug signing key (v2.0+ update-compatible CI)
 tests/java/com/nikhilyadav/passbookmaker/AllTests.java  <- pure-Java domain tests
 scripts/run-tests.sh                    <- domain tests (javac + java, no Android needed)
-scripts/build-apk.sh                    <- Gradle ke bina APK build
+scripts/build-apk.sh                    <- Gradle ke bina signed APK build
 docs/superpowers/                       <- design, plan, mockups
-.github/workflows/build-apk.yml         <- push par debug APK artifact
+.github/workflows/build-apk.yml         <- push par tests + signed APK + GitHub Release
 ```
 
 ## Naya tool kaise add karein
@@ -95,39 +112,59 @@ docs/superpowers/                       <- design, plan, mockups
    icon, accent colour, target Activity) aur `AndroidManifest.xml` me Activity declare karein.
 4. Home grid khud-ba-khud naya card dikha dega — HomeActivity edit karne ki zarurat nahi.
 
-## APK kaise banayein
+## APK kaise banayein (GitHub Actions)
 
-**1. GitHub Actions:** repo me push karo → Actions tab → "Build APK" → artifact
-`Mtools-debug-apk` download karo.
+Saare builds, tests aur releases **GitHub Actions** me hote hain — phone par koi build nahi karna.
 
-**2. Android Studio:** repo open karo, Gradle sync hone do, `Build > Build App Bundle(s) / APK(s) >
-Build APK(s)`.
+- `main` par har push (ya Actions tab se manual **Build and Release APK** run) par workflow:
+  1. JDK 17 + Android platform 34/build-tools 34.0.0 set up karta hai
+  2. `scripts/run-tests.sh` chalata hai
+  3. `scripts/build-apk.sh` se signed APK banata hai
+  4. GitHub Release `<tag>` (jaise `v2.1`) par `Mtools-<version>.apk` asset publish/update karta hai
+  5. APK ko workflow artifact `Mtools-<version>-apk` ke roop me bhi upload karta hai
+- Release asset hi in-app updater ka source hai:
+  `https://github.com/nikhilyadavdev/Mtools/releases/latest`
 
-**3. Bina Gradle ke (command line):**
+**Naya version release karne ke liye (sirf push karo):**
+
+1. `version.properties` me `VERSION_NAME` aur `VERSION_CODE` badhao (aur chaho to
+   `release-notes.md` update karo; wahi release notes aur in-app dialog me dikhte hain).
+2. Commit karke `main` par push karo — Actions tests + build karke naya Release publish kar dega.
+3. v2.1+ installed users ko Home launch par update dialog milega; APK download aur install
+   in-app ho jayega. (v2.0 me updater nahi tha, isliye v2.1 par pehli baar manual release
+   asset/APK install karna hoga.)
+
+**Bina Gradle ke manual command (agar kabhi local machine par chahiye):**
 
 ```bash
 # chahiye: JDK 17+, aapt2, zipalign, apksigner, python3
 ANDROID_JAR=/path/to/android-34/android.jar \
-D8_JAR=/path/to/r8-9.6.3.jar \
 ./scripts/build-apk.sh
-# -> dist/Mtools-2.0.apk
+# -> dist/Mtools-2.1.apk
 ```
 
 - `android.jar`: Android SDK platform 34
-- `r8-9.6.3.jar` (d8): https://dl.google.com/dl/android/maven2/com/android/tools/r8/9.6.3/r8-9.6.3.jar
-- Signing keystore `keystore/mtools-debug.keystore` par save rehta hai (gitignored), taaki naye
-  versions purane install ke upar update ho sakein.
+- `scripts/build-apk.sh` system/SDK ka `d8` use karta hai; chaho to `D8_JAR=/path/to/r8-9.6.3.jar`
+  ya `D8_BIN=d8` set kar sakte hain
+- Signing keystore `keystore/mtools-debug.keystore` repo me commit hai taaki GitHub Actions se
+  bane naye APK purane install ke upar sign/update ho sakein (yahi debug key v2.0 me use hui thi)
 
 **Domain tests (pure Java, Android ki zarurat nahi):**
 
 ```bash
 bash scripts/run-tests.sh
-# -> All tests passed (20 tests)
+# -> All tests passed (23 tests)
 ```
 
 ## Notes
 
-- Debug-signed APK hai; Play Store ke liye apna release keystore use karein.
-- App koi internet permission nahi maangti; saara kaam aur data phone par hi rehta hai.
+- Debug-signed APK hai; Play Store ke liye apna release keystore use karein. Repo wali debug
+  keystore sirf sideload update compatibility ke liye hai (known debug password, secret nahi).
+- Dono tools offline kaam karte hain; network sirf optional GitHub Release update check/download
+  ke liye use hota hai. Downloaded APK `cacheDir/update/` me rehta hai aur update dialog me
+  release notes dikhte hain.
 - Application ID `com.nikhilyadav.passbookmaker` (internal) same rakha gaya hai taaki existing
   install par update ho sake; app ka visible naam **Mtools** hai.
+- v2.0 me Tool 1 (Passbook Maker) open hote hi crash hota tha (`tab_details` / `tab_preview`
+  `LinearLayout` ko `TextView` me cast karne se); v2.1 me labels alag bind hote hain aur crash fix
+  hai.

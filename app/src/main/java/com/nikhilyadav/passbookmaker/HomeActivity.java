@@ -10,6 +10,8 @@ import android.widget.GridLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import com.nikhilyadav.passbookmaker.update.UpdateManager;
+
 /** Home screen: a tools grid built exclusively from ToolRegistry. */
 public class HomeActivity extends Activity {
 
@@ -43,6 +45,22 @@ public class HomeActivity extends Activity {
                 }
             });
             grid.addView(card);
+        }
+
+        TextView versionBadge = findViewById(R.id.home_version_badge);
+        String versionName = installedVersion();
+        if (versionBadge != null && !versionName.isEmpty()) {
+            versionBadge.setText("v" + versionName);
+        }
+        UpdateManager.checkOnLaunch(this);
+    }
+
+    private String installedVersion() {
+        try {
+            String name = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            return name == null ? "" : name.trim();
+        } catch (Exception e) {
+            return "";
         }
     }
 }
