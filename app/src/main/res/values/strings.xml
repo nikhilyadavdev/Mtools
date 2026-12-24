@@ -79,4 +79,11 @@
     <string name="crop_rotate">Rotate</string>
     <string name="crop_reset">Reset</string>
     <string name="crop_done">Done</string>
+
+    <string name="arrange_title">Arrange on A4</string>
+    <string name="arrange_subtitle">Drag to move · corner se resize</string>
+    <string name="arrange_badge">1 page</string>
+    <string name="btn_side_by_side">Side by side</string>
+    <string name="btn_stack">Stack</string>
+    <string name="arrange_reset">Reset</string>
 </resources>

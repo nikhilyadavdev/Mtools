@@ -46,6 +46,11 @@
             android:exported="false"
             android:screenOrientation="portrait" />
 
+        <activity
+            android:name=".idpdf.ArrangeActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
         <provider
             android:name=".PdfProvider"
             android:authorities="com.nikhilyadav.passbookmaker.files"

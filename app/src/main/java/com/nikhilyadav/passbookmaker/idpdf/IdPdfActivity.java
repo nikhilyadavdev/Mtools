@@ -123,8 +123,10 @@ public class IdPdfActivity extends BaseToolActivity {
             @Override
             public void onClick(View v) {
                 if (!hasAnyCropped()) return;
-                // Task 7 wires ArrangeActivity here.
-                snack("Arrange next task");
+                Intent arrange = new Intent(IdPdfActivity.this, ArrangeActivity.class);
+                arrange.putExtra(ArrangeActivity.EXTRA_FRONT_PATH, croppedPath[0]);
+                arrange.putExtra(ArrangeActivity.EXTRA_BACK_PATH, croppedPath[1]);
+                startActivity(arrange);
             }
         });
     }
