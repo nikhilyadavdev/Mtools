@@ -46,6 +46,9 @@ public class IdPdfActivity extends BaseToolActivity {
     private final View[] btnRemove = new View[2];
     private TextView btnArrange;
 
+    private static final String STATE_SOURCE = "state_source";
+    private static final String STATE_CROPPED = "state_cropped";
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -57,7 +60,30 @@ public class IdPdfActivity extends BaseToolActivity {
                 getString(R.string.idpdf_subtitle),
                 getString(R.string.idpdf_badge));
         bindViews();
+        if (savedInstanceState != null) restoreSlotState(savedInstanceState);
         refreshSlots();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putStringArray(STATE_SOURCE, sourcePath);
+        outState.putStringArray(STATE_CROPPED, croppedPath);
+    }
+
+    private void restoreSlotState(Bundle state) {
+        String[] savedSource = state.getStringArray(STATE_SOURCE);
+        String[] savedCropped = state.getStringArray(STATE_CROPPED);
+        for (int i = 0; i < 2; i++) {
+            if (savedSource != null && i < savedSource.length && savedSource[i] != null
+                    && new File(savedSource[i]).exists()) {
+                sourcePath[i] = savedSource[i];
+            }
+            if (savedCropped != null && i < savedCropped.length && savedCropped[i] != null
+                    && new File(savedCropped[i]).exists()) {
+                croppedPath[i] = savedCropped[i];
+            }
+        }
     }
 
     private void bindViews() {
@@ -310,7 +336,7 @@ public class IdPdfActivity extends BaseToolActivity {
             setVisible(btnCamera[i], !hasSource);
             setVisible(btnCrop[i], hasSource);
             setVisible(btnReplace[i], hasSource);
-            setVisible(btnRemove[i], hasSource && hasCropped);
+            setVisible(btnRemove[i], hasCropped);
         }
 
         // Recompute after any failed thumbnail decode above.

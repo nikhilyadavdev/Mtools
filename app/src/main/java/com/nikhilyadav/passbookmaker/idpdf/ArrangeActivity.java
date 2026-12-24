@@ -88,20 +88,27 @@ public class ArrangeActivity extends BaseToolActivity {
     }
 
     private void onDownloadPdf() {
-        exportPdf();
+        try {
+            byte[] pdf = exportPdf();
+            savePdf("id-card.pdf", pdf);
+        } catch (Exception e) {
+            snack("PDF failed: " + e.getMessage());
+        }
     }
 
     private void onSharePdf() {
-        exportPdf();
+        try {
+            byte[] pdf = exportPdf();
+            sharePdf("id-card.pdf", pdf);
+        } catch (Exception e) {
+            snack("PDF failed: " + e.getMessage());
+        }
     }
 
-    /** Temporary hook; Task 8 wires ImagePdfWriter and the real Download/Share. */
-    private void exportPdf() {
-        if (items.isEmpty()) {
-            snack("Koi image nahi hai");
-            return;
-        }
-        snack("PDF export next task");
+    /** Builds the PDF fresh from the current arrangement/bitmap order. */
+    private byte[] exportPdf() throws Exception {
+        if (items.isEmpty()) throw new IllegalStateException("Koi image nahi hai");
+        return ImagePdfWriter.buildPdf(items, bitmaps);
     }
 
     @Override
