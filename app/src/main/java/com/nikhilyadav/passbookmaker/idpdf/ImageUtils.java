@@ -149,6 +149,10 @@ public final class ImageUtils {
         int top = clamp(Math.round(r.top * h), 0, h - 1);
         int right = clamp(Math.round(r.right * w), left + 1, w);
         int bottom = clamp(Math.round(r.bottom * h), top + 1, h);
+        if (left == 0 && top == 0 && right == w && bottom == h) {
+            Bitmap copy = src.copy(Bitmap.Config.ARGB_8888, false);
+            if (copy != null) return copy;
+        }
         return Bitmap.createBitmap(src, left, top, right - left, bottom - top);
     }
 

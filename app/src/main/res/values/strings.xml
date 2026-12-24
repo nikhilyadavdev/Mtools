@@ -72,4 +72,11 @@
     <string name="btn_remove">Remove</string>
     <string name="idpdf_hint">Dono side add karke crop karein, phir A4 par arrange karein.</string>
     <string name="btn_arrange">Arrange on A4 →</string>
+
+    <string name="crop_title">Crop Image</string>
+    <string name="crop_subtitle">Drag crop · corner se resize</string>
+    <string name="crop_cancel">Cancel</string>
+    <string name="crop_rotate">Rotate</string>
+    <string name="crop_reset">Reset</string>
+    <string name="crop_done">Done</string>
 </resources>
