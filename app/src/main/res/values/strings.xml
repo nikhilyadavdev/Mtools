@@ -56,4 +56,20 @@
     <string name="stat_font_max_sub">Courier Prime · max 13 pt</string>
     <string name="stat_font_auto_sub">Courier Prime · auto-fit</string>
     <string name="passbook_note">Text page ke top se <b>8.5 cm</b> ke andar rehta hai (red line se neeche nahi jata). Details lambi hone par font apne aap chhota hota hai — <b>13 pt</b> se bada kabhi nahi.</string>
+
+    <string name="idpdf_title">Image to A4 PDF</string>
+    <string name="idpdf_subtitle">2 images → crop → arrange → PDF</string>
+    <string name="idpdf_badge">A4</string>
+    <string name="slot1_title">Image 1 · Front</string>
+    <string name="slot2_title">Image 2 · Back</string>
+    <string name="slot_ready">Ready to arrange</string>
+    <string name="slot_empty_status">Add karein</string>
+    <string name="slot_empty_hint">Gallery se chunein ya camera se lein</string>
+    <string name="btn_gallery">Gallery</string>
+    <string name="btn_camera">Camera</string>
+    <string name="btn_crop">Crop</string>
+    <string name="btn_replace">Replace</string>
+    <string name="btn_remove">Remove</string>
+    <string name="idpdf_hint">Dono side add karke crop karein, phir A4 par arrange karein.</string>
+    <string name="btn_arrange">Arrange on A4 →</string>
 </resources>
