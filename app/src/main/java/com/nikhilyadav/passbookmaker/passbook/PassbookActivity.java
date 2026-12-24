@@ -303,16 +303,30 @@ public class PassbookActivity extends BaseToolActivity {
     }
 
     private void onDownloadPdf() {
-        exportPdf();
+        try {
+            byte[] pdf = exportPdf();
+            savePdf("bank-details.pdf", pdf);
+        } catch (Exception e) {
+            snack("PDF failed: " + e.getMessage());
+        }
     }
 
     private void onSharePdf() {
-        exportPdf();
+        try {
+            byte[] pdf = exportPdf();
+            sharePdf("bank-details.pdf", pdf);
+        } catch (Exception e) {
+            snack("PDF failed: " + e.getMessage());
+        }
     }
 
-    /** Temporary hook; Task 4 wires the real PDF writer. */
-    private void exportPdf() {
-        snack("PDF export next task");
+    /** Computes the current layout and renders it into PDF bytes. */
+    private byte[] exportPdf() throws Exception {
+        PassbookLayout layout = PassbookLayoutEngine.compute(readValues());
+        currentLayout = layout;
+        android.graphics.Bitmap watermark = PassbookPageRenderer.loadWatermark(this);
+        android.graphics.Typeface mono = PassbookPageRenderer.loadTypeface(this);
+        return PassbookPdfWriter.buildPdf(layout, watermark, mono);
     }
 
     private static String fmtPt(float pt) {
