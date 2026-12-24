@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #dfe6f0; font-family: "DejaVu Sans", Arial, sans-serif; color: #17212e; padding: 26px; }
+  h1 { font-size: 22px; margin-bottom: 4px; color: #0d47a1; }
+  .sub { font-size: 12px; color: #66758a; margin-bottom: 18px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 340px); gap: 22px 26px; }
+  .cell { }
+  .cap { font-size: 12px; font-weight: 700; color: #0d47a1; margin: 0 0 8px 4px; }
+  .phone { width: 340px; height: 704px; border-radius: 26px; background: #f3f6fb; overflow: hidden; position: relative;
+           box-shadow: 0 8px 24px rgba(13,71,161,.18); border: 5px solid #101a2b; display: flex; flex-direction: column; }
+  .status { height: 22px; background: #0d47a1; color: #fff; font-size: 9px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; }
+  .appbar { background: linear-gradient(135deg, #0d47a1, #1565c0 55%, #1e88e5); color: #fff; padding: 10px 14px; display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .appbar .back { font-size: 18px; opacity: .9; }
+  .brand-icon { width: 34px; height: 34px; border-radius: 10px; background: rgba(255,255,255,.18); display: flex; align-items: center; justify-content: center; }
+  .brand-icon svg { width: 19px; height: 19px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .ttl { font-size: 15px; font-weight: 800; line-height: 1.15; }
+  .subt { font-size: 9px; opacity: .82; margin-top: 1px; }
+  .badge { margin-left: auto; font-size: 9px; font-weight: 700; background: rgba(255,255,255,.2); padding: 3px 8px; border-radius: 99px; }
+  .content { flex: 1; overflow: hidden; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .card { background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(23,33,46,.08); }
+  .intro { display: flex; gap: 9px; align-items: center; padding: 9px 10px; }
+  .intro .ic { width: 30px; height: 30px; border-radius: 9px; background: #e7f1ff; color: #1565c0; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+  .intro h3 { font-size: 11px; margin-bottom: 1px; }
+  .intro p { font-size: 8.5px; color: #66758a; line-height: 1.3; }
+  .sect { display: flex; justify-content: space-between; align-items: center; padding: 0 2px; }
+  .sect b { font-size: 11px; }
+  .link { font-size: 9.5px; color: #1565c0; font-weight: 700; }
+  .form { padding: 6px 10px; }
+  .field { margin: 4px 0; }
+  .field label { display: block; font-size: 7.5px; font-weight: 700; color: #66758a; letter-spacing: .3px; margin-bottom: 2px; }
+  .field .inp { border: 1px solid #d5deea; border-radius: 7px; padding: 5px 7px; font-size: 9.5px; background: #fbfcfe; color: #17212e; min-height: 24px; display: flex; align-items: center; }
+  .field .inp.ph { color: #9aa7b8; }
+  .seg { display: inline-flex; border: 1px solid #d5deea; border-radius: 7px; overflow: hidden; }
+  .seg span { font-size: 9px; padding: 4px 14px; color: #66758a; }
+  .seg .on { background: #1565c0; color: #fff; font-weight: 700; }
+  .chips { display: flex; gap: 4px; flex-wrap: wrap; padding: 0 2px; }
+  .chip { font-size: 7px; background: #fff; border: 1px solid #d5deea; border-radius: 99px; padding: 2px 6px; color: #66758a; }
+  .chip.g { border-color: #bfe3c6; color: #2e7d32; background: #e9f7ec; }
+  .chip.o { border-color: #ffd7ad; color: #c85a00; background: #fff4e6; }
+  .actionbar { flex-shrink: 0; display: flex; gap: 8px; padding: 8px 12px; background: #fff; border-top: 1px solid #e4ebf3; }
+  .btn { flex: 1; border-radius: 11px; padding: 9px 8px; text-align: center; font-size: 10.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 5px; }
+  .btn.primary { background: #1565c0; color: #fff; }
+  .btn.share { background: #e9f7ec; color: #2e7d32; }
+  .btn.ghost { background: #fff; color: #1565c0; border: 1px solid #c9dcf5; }
+  .btn.sm { padding: 6px 8px; font-size: 9px; border-radius: 8px; }
+  .bottomnav { flex-shrink: 0; display: flex; background: #fff; border-top: 1px solid #e4ebf3; }
+  .navitem { flex: 1; text-align: center; padding: 6px 0 8px; font-size: 8px; color: #66758a; font-weight: 600; }
+  .navitem .ni { display: block; width: 28px; height: 20px; margin: 0 auto 2px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 12px; }
+  .navitem.on { color: #1565c0; }
+  .navitem.on .ni { background: #e7f1ff; }
+  .ic-doc, .ic-prev { display: inline-block; width: 11px; height: 13px; border: 1.5px solid currentColor; border-radius: 2px; position: relative; }
+  .ic-doc::after { content: ""; position: absolute; left: 2px; right: 2px; top: 3px; height: 1.5px; background: currentColor; box-shadow: 0 3px 0 currentColor, 0 6px 0 currentColor; }
+  .ic-prev { width: 12px; height: 12px; border-radius: 3px; }
+  .preview-head { display: flex; justify-content: space-between; align-items: center; padding: 0 2px; }
+  .preview-head h3 { font-size: 13px; }
+  .preview-head p { font-size: 8px; color: #66758a; margin-top: 1px; }
+  .pill { font-size: 8px; font-weight: 700; background: #e7f1ff; color: #1565c0; border-radius: 99px; padding: 3px 8px; }
+  .page-wrap { background: #fff; border-radius: 10px; padding: 7px; box-shadow: 0 1px 4px rgba(23,33,46,.1); width: 78%; margin: 0 auto; }
+  .page { width: 100%; aspect-ratio: 210 / 297; background: #fff; border: 1px solid #e2e8f0; position: relative; overflow: hidden; }
+  .page .zone { position: absolute; left: 26.2%; top: 0; width: 66.7%; height: 28.6%; border: 1px dashed #c62828; background: rgba(198,40,40,.04); }
+  .page .zonetag { position: absolute; left: 3%; top: 1%; font-size: 4.2px; background: #c62828; color: #fff; padding: 1px 2px; border-radius: 2px; }
+  .page .used { position: absolute; left: 55%; top: 5.1%; width: 33%; height: 15%; border: 1px solid #2e7d32; background: rgba(46,125,50,.06); }
+  .page .free { position: absolute; left: 26.2%; top: 20%; width: 66.7%; height: 75%; border: 1px dashed #c85a00; background: rgba(200,90,0,.05); }
+  .page .freetag { position: absolute; bottom: 2%; left: 3%; font-size: 4.2px; color: #c85a00; }
+  .page .wmk { position: absolute; left: 43.8%; top: 14.5%; width: 24.3%; height: 16.8%; transform: translate(-50%,-50%) rotate(180deg); background: radial-gradient(circle at 50% 42%, #99a3ad 0 28%, transparent 29%), linear-gradient(90deg, transparent 30%, #99a3ad 30% 70%, transparent 70%); opacity: .16; border-radius: 40% 40% 12% 12%; }
+  .page .lines { position: absolute; right: 7.1%; top: 5.1%; width: 33%; font-family: "Courier New", monospace; font-size: 3.6px; line-height: 1.35; color: #3f3f3f; transform: rotate(180deg); transform-origin: center; text-align: left; white-space: pre; }
+  .legend { display: flex; gap: 10px; font-size: 7px; color: #66758a; padding: 2px 3px; }
+  .legend i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 3px; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .stat { background: #fff; border-radius: 9px; padding: 6px 8px; box-shadow: 0 1px 2px rgba(23,33,46,.06); }
+  .stat .l { font-size: 6.5px; color: #66758a; font-weight: 700; letter-spacing: .2px; }
+  .stat .v { font-size: 13px; font-weight: 800; color: #17212e; margin-top: 1px; }
+  .stat .s { font-size: 6.5px; color: #66758a; margin-top: 1px; }
+  .stat.ok .v { color: #2e7d32; }
+  .note { font-size: 7.4px; line-height: 1.4; color: #66758a; background: #fff; border-radius: 9px; padding: 7px 8px; }
+  .note b { color: #17212e; }
+
+  /* Tool 2 */
+  .slot { padding: 9px; }
+  .slot-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
+  .slot-head b { font-size: 10px; }
+  .slot-head span { font-size: 7.5px; color: #66758a; }
+  .idcard { height: 88px; border-radius: 9px; border: 1px solid #d5deea; background: linear-gradient(135deg, #eef4fb, #dfe9f6); position: relative; overflow: hidden; display: flex; align-items: center; padding: 9px; gap: 8px; }
+  .photo { width: 38px; height: 46px; border-radius: 4px; background: linear-gradient(160deg, #b8c7db, #8fa3bf); }
+  .idlines { flex: 1; }
+  .idlines div { height: 5px; border-radius: 3px; background: #a9bbd2; margin: 5px 0; }
+  .idlines div:nth-child(1) { width: 70%; background: #7d95b6; height: 7px; }
+  .idlines div:nth-child(2) { width: 88%; }
+  .idlines div:nth-child(3) { width: 62%; }
+  .idlines div:nth-child(4) { width: 78%; }
+  .empty { height: 84px; border-radius: 9px; border: 1.5px dashed #b9c9dd; background: #f8fbff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: #7b8da3; font-size: 8.5px; }
+  .slotbtns { display: flex; gap: 6px; margin-top: 7px; }
+  .hint { font-size: 7.5px; color: #66758a; padding: 2px 4px; line-height: 1.35; }
+  .cropwrap { flex: 1; background: #10141c; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .cropimg { width: 230px; height: 150px; background: linear-gradient(135deg, #cfd8e3, #9fb1c8); border-radius: 2px; position: relative; }
+  .croprect { position: absolute; left: 34px; top: 18px; right: 34px; bottom: 18px; border: 1.5px solid #fff; box-shadow: 0 0 0 200px rgba(0,0,0,.55); background: repeating-linear-gradient(90deg, transparent 0 32.5%, rgba(255,255,255,.55) 32.5% calc(32.5% + 1px), transparent calc(32.5% + 1px) 65.5%, rgba(255,255,255,.55) 65.5% calc(65.5% + 1px), transparent calc(65.5% + 1px)), repeating-linear-gradient(0deg, transparent 0 33%, rgba(255,255,255,.55) 33% calc(33% + 1px), transparent calc(33% + 1px) 66.5%, rgba(255,255,255,.55) 66.5% calc(66.5% + 1px), transparent calc(66.5% + 1px)); }
+  .croprect i { position: absolute; width: 12px; height: 12px; background: #fff; border-radius: 3px; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
+  .croprect i.tl { left: -6px; top: -6px; } .croprect i.tr { right: -6px; top: -6px; }
+  .croprect i.bl { left: -6px; bottom: -6px; } .croprect i.br { right: -6px; bottom: -6px; }
+  .croptools { display: flex; gap: 6px; padding: 9px 12px; background: #171d28; }
+  .croptools .btn { background: rgba(255,255,255,.1); color: #fff; font-size: 9px; padding: 8px 4px; }
+  .croptools .btn.done { background: #1565c0; }
+  .arrange-content { flex: 1; padding: 8px 12px; display: flex; flex-direction: column; gap: 7px; background: #e9eff7; }
+  .quickrow { display: flex; gap: 5px; }
+  .quickrow .q { flex: 1; background: #fff; border: 1px solid #d5deea; border-radius: 8px; font-size: 7.5px; font-weight: 700; color: #1565c0; text-align: center; padding: 5px 2px; }
+  .a4 { width: 205px; height: 290px; background: #fff; margin: 2px auto 0; position: relative; box-shadow: 0 4px 12px rgba(23,33,46,.18); border-radius: 2px; }
+  .placed { position: absolute; background: linear-gradient(135deg, #cfd8e3, #9fb1c8); }
+  .placed.one { left: 16px; top: 26px; width: 82px; height: 52px; }
+  .placed.two { left: 107px; top: 26px; width: 82px; height: 52px; outline: 1.5px solid #1565c0; }
+  .placed.two i { position: absolute; width: 8px; height: 8px; background: #fff; border: 1.5px solid #1565c0; border-radius: 2px; }
+  .placed.two i.tl { left: -5px; top: -5px; } .placed.two i.tr { right: -5px; top: -5px; }
+  .placed.two i.bl { left: -5px; bottom: -5px; } .placed.two i.br { right: -5px; bottom: -5px; }
+  .sizechip { position: absolute; left: 108px; top: 83px; background: #0d47a1; color: #fff; font-size: 6.5px; padding: 2px 5px; border-radius: 3px; white-space: nowrap; }
+
+  /* Home */
+  .hometitle { padding: 4px 2px 0; }
+  .hometitle h2 { font-size: 15px; }
+  .hometitle p { font-size: 8.5px; color: #66758a; margin-top: 2px; }
+  .toolgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+  .toolcard { background: #fff; border-radius: 13px; padding: 10px; box-shadow: 0 2px 6px rgba(23,33,46,.08); min-height: 136px; display: flex; flex-direction: column; }
+  .toolicon { width: 38px; height: 38px; border-radius: 11px; background: #e7f1ff; color: #1565c0; display: flex; align-items: center; justify-content: center; margin-bottom: 9px; }
+  .toolicon.g { background: #e9f7ec; color: #2e7d32; }
+  .toolicon svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .toolcard b { font-size: 11px; line-height: 1.25; }
+  .toolcard p { font-size: 7.8px; color: #66758a; line-height: 1.35; margin-top: 4px; flex: 1; }
+  .toolcard .go { font-size: 8px; color: #1565c0; font-weight: 700; margin-top: 6px; }
+  .toolcard.coming { border: 1.5px dashed #c3d1e3; background: transparent; box-shadow: none; align-items: center; justify-content: center; text-align: center; color: #8ea0b6; }
+  .toolcard.coming b { font-size: 9.5px; color: #7b8da3; }
+  .toolcard.coming span { font-size: 7px; margin-top: 3px; line-height: 1.3; }
+  .home-foot { margin-top: auto; font-size: 7.5px; color: #8ea0b6; text-align: center; padding: 4px; }
+</style>
+</head>
+<body>
+  <h1>Mtools v2.0 — UI mockups (native Java)</h1>
+  <div class="sub">Sirf layout preview hai — colors, text aur controls final design doc ke hisaab se hain.</div>
+  <div class="grid">
+
+    <!-- 1. Home -->
+    <div class="cell">
+      <div class="cap">1. Home — Tools grid</div>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>Mtools</span><span>100%</span></div>
+        <div class="appbar">
+          <div class="brand-icon"><svg viewBox="0 0 24 24"><path d="M6.5 3.5H18a2 2 0 0 1 2 2V20H8a2 2 0 0 1-2-2V5.5a2 2 0 0 1 2-2Z"/><path d="M6.5 3.5a2 2 0 0 0-2 2v1h2"/><path d="M9.5 9h6.5M9.5 13h6.5M9.5 17h4"/></svg></div>
+          <div><div class="ttl">Mtools</div><div class="subt">Sab tools ek jagah</div></div>
+          <span class="badge">v2.0</span>
+        </div>
+        <div class="content">
+          <div class="hometitle"><h2>Tools</h2><p>Kaunsa tool use karna hai?</p></div>
+          <div class="toolgrid">
+            <div class="toolcard">
+              <div class="toolicon"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div>
+              <b>Passbook Maker</b>
+              <p>Bank account details se passbook-style A4 PDF banayein.</p>
+              <div class="go">Kholein →</div>
+            </div>
+            <div class="toolcard">
+              <div class="toolicon g"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><circle cx="8" cy="11" r="2"/><path d="M4.5 16.5c1-1.8 2.6-2.5 3.5-2.5s2.5.7 3.5 2.5M14 9.5h4M14 13.5h4"/></svg></div>
+              <b>Image to A4 PDF</b>
+              <p>2 images (ID front/back) crop karke A4 page par arrange karein.</p>
+              <div class="go">Kholein →</div>
+            </div>
+            <div class="toolcard coming">
+              <div><b>Naya tool</b><br><span>Baad me yahan add hoga</span></div>
+            </div>
+          </div>
+          <div class="home-foot">100% offline · koi internet nahi</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Passbook Details -->
+    <div class="cell">
+      <div class="cap">2. Passbook Maker — Details tab</div>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>Mtools</span><span>100%</span></div>
+        <div class="appbar">
+          <span class="back">←</span>
+          <div><div class="ttl">Passbook Maker</div><div class="subt">Account details → A4 PDF</div></div>
+          <span class="badge">A4</span>
+        </div>
+        <div class="content">
+          <div class="card intro">
+            <div class="ic">✎</div>
+            <div><h3>Apni bank details bharein</h3><p>Type karte hi sab UPPERCASE ho jata hai aur Preview tab me live A4 layout banta hai.</p></div>
+          </div>
+          <div class="sect"><b>Account Details</b><span class="link">Reset</span></div>
+          <div class="card form">
+            <div class="field"><label>CIF NUMBER</label><div class="inp ph">CIF number</div></div>
+            <div class="field"><label>ACCOUNT NUMBER</label><div class="inp ph">Account number</div></div>
+            <div class="field"><label>IFSC</label><div class="inp">BARB0BUPGBX</div></div>
+            <div class="field"><label>A/C HOLDER</label><div class="inp ph">A/C holder name</div></div>
+            <div class="field"><label>OCCUPATION</label><div class="inp ph">Occupation</div></div>
+            <div class="field"><label>COMM ADDRESS</label><div class="inp ph">Full communication address</div></div>
+            <div class="field"><label>NOMINEE ADDED</label><div class="seg"><span>Yes</span><span class="on">No</span></div></div>
+            <div class="field" style="margin-bottom:0"><label>MICR CODE</label><div class="inp">273454062</div></div>
+          </div>
+          <div class="chips"><span class="chip">A4 · 210×297 mm</span><span class="chip g">Max 13 pt</span><span class="chip o">8.5 cm top limit</span><span class="chip">180° flipped</span></div>
+        </div>
+        <div class="actionbar"><div class="btn primary">↓ Download PDF</div><div class="btn share">↗ Share</div></div>
+        <div class="bottomnav">
+          <div class="navitem on"><span class="ni"><i class="ic-doc"></i></span>Details</div>
+          <div class="navitem"><span class="ni"><i class="ic-prev"></i></span>Preview</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Passbook Preview -->
+    <div class="cell">
+      <div class="cap">3. Passbook Maker — Preview tab</div>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>Mtools</span><span>100%</span></div>
+        <div class="appbar">
+          <span class="back">←</span>
+          <div><div class="ttl">Passbook Maker</div><div class="subt">Account details → A4 PDF</div></div>
+          <span class="badge">A4</span>
+        </div>
+        <div class="content">
+          <div class="preview-head"><div><h3>A4 Preview</h3><p>Print aur PDF me bilkul aisa hi aayega.</p></div><span class="pill">13 pt</span></div>
+          <div class="page-wrap">
+            <div class="page">
+              <div class="wmk"></div>
+              <div class="zone"><span class="zonetag">8.5 cm limit (page top se)</span></div>
+              <div class="used"></div>
+              <div class="free"><span class="freetag">Neeche bacha space: 13.8 cm</span></div>
+              <div class="lines">ACCOUNT NUMBER : **********<br>CIF NUMBER     : ********<br>IFSC           : BARB0BUPGBX<br>A/C HOLDER     : ***********<br>OCCUPATION     : ********<br>COMM ADDRESS   : ***********<br>NOMINEE ADDED  : NO<br>MICR CODE      : 273454062</div>
+            </div>
+          </div>
+          <div class="legend"><span><i style="background:#c62828"></i>8.5 cm limit</span><span><i style="background:#2e7d32"></i>Text area</span><span><i style="background:#c85a00"></i>Free space</span></div>
+          <div class="stats">
+            <div class="stat"><div class="l">TEXT HEIGHT</div><div class="v">3.1 cm</div><div class="s">top → bottom</div></div>
+            <div class="stat ok"><div class="l">BOTTOM FROM TOP</div><div class="v">5.1 cm</div><div class="s">8.5 cm limit ke andar</div></div>
+            <div class="stat"><div class="l">8.5 CM ME BACHA</div><div class="v">3.4 cm</div><div class="s">remaining space</div></div>
+            <div class="stat"><div class="l">FONT SIZE</div><div class="v">13 pt</div><div class="s">Courier Prime · max 13 pt</div></div>
+          </div>
+          <div class="note">Text page ke top se <b>8.5 cm</b> ke andar rehta hai (red line se neeche nahi jata). Details lambi hone par font apne aap chhota hota hai — <b>13 pt</b> se bada kabhi nahi.</div>
+        </div>
+        <div class="actionbar"><div class="btn primary">↓ Download PDF</div><div class="btn share">↗ Share</div></div>
+        <div class="bottomnav">
+          <div class="navitem"><span class="ni"><i class="ic-doc"></i></span>Details</div>
+          <div class="navitem on"><span class="ni"><i class="ic-prev"></i></span>Preview</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Image tool slots -->
+    <div class="cell">
+      <div class="cap">4. Image to A4 PDF — Image slots</div>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>Mtools</span><span>100%</span></div>
+        <div class="appbar">
+          <span class="back">←</span>
+          <div><div class="ttl">Image to A4 PDF</div><div class="subt">2 images → crop → arrange → PDF</div></div>
+          <span class="badge">A4</span>
+        </div>
+        <div class="content">
+          <div class="card slot">
+            <div class="slot-head"><b>Image 1 · Front</b><span>Ready to arrange</span></div>
+            <div class="idcard"><div class="photo"></div><div class="idlines"><div></div><div></div><div></div><div></div></div></div>
+            <div class="slotbtns"><div class="btn ghost sm">Crop</div><div class="btn ghost sm">Replace</div><div class="btn ghost sm" style="color:#c62828;border-color:#f2c4c4">Remove</div></div>
+          </div>
+          <div class="card slot">
+            <div class="slot-head"><b>Image 2 · Back</b><span>Add karein</span></div>
+            <div class="empty"><span style="font-size:18px">+</span><span>Gallery se chunein ya camera se lein</span></div>
+            <div class="slotbtns"><div class="btn ghost sm">Gallery</div><div class="btn ghost sm">Camera</div></div>
+          </div>
+          <div class="hint">Dono side add karke crop karein, phir A4 par arrange karein.</div>
+        </div>
+        <div class="actionbar"><div class="btn primary">Arrange on A4 →</div></div>
+      </div>
+    </div>
+
+    <!-- 5. Crop -->
+    <div class="cell">
+      <div class="cap">5. Crop (Image 1 ya 2 ke liye)</div>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>Mtools</span><span>100%</span></div>
+        <div class="appbar">
+          <span class="back">←</span>
+          <div><div class="ttl">Crop Image</div><div class="subt">Drag crop · corner se resize</div></div>
+          <span class="badge">1 / 2</span>
+        </div>
+        <div class="cropwrap">
+          <div class="cropimg">
+            <div class="croprect"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i></div>
+          </div>
+        </div>
+        <div class="croptools">
+          <div class="btn">Cancel</div>
+          <div class="btn">⟳ Rotate</div>
+          <div class="btn">Reset</div>
+          <div class="btn done">Done</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. Arrange -->
+    <div class="cell">
+      <div class="cap">6. Arrange on A4 — drag & corner resize</div>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>Mtools</span><span>100%</span></div>
+        <div class="appbar">
+          <span class="back">←</span>
+          <div><div class="ttl">Arrange on A4</div><div class="subt">Drag to move · corner se resize</div></div>
+          <span class="badge">1 page</span>
+        </div>
+        <div class="arrange-content">
+          <div class="quickrow"><div class="q">Side by side</div><div class="q">Stack</div><div class="q">Reset</div></div>
+          <div class="a4">
+            <div class="placed one"></div>
+            <div class="placed two"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i></div>
+            <div class="sizechip">82 × 52 mm</div>
+          </div>
+        </div>
+        <div class="actionbar"><div class="btn primary">↓ Download PDF</div><div class="btn share">↗ Share</div></div>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>
