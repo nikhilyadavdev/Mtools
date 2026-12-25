@@ -121,7 +121,7 @@ Saare builds, tests aur releases **GitHub Actions** me hote hain — phone par k
   1. JDK 17 + Android platform 34/build-tools 34.0.0 set up karta hai
   2. `scripts/run-tests.sh` chalata hai
   3. `scripts/build-apk.sh` se signed APK banata hai
-  4. GitHub Release `<tag>` (jaise `v2.1`) par `Mtools-<version>.apk` asset publish/update karta hai
+  4. GitHub Release `<tag>` (jaise `v2.1.1`) par `Mtools-<version>.apk` asset publish karta hai
   5. APK ko workflow artifact `Mtools-<version>-apk` ke roop me bhi upload karta hai
 - Release asset hi in-app updater ka source hai:
   `https://github.com/nikhilyadavdev/Mtools/releases/latest`
@@ -131,8 +131,8 @@ Saare builds, tests aur releases **GitHub Actions** me hote hain — phone par k
 1. `version.properties` me `VERSION_NAME` aur `VERSION_CODE` badhao (aur chaho to
    `release-notes.md` update karo; wahi release notes aur in-app dialog me dikhte hain).
 2. Commit karke `main` par push karo — Actions tests + build karke naya Release publish kar dega.
-3. v2.1+ installed users ko Home launch par update dialog milega; APK download aur install
-   in-app ho jayega. (v2.0 me updater nahi tha, isliye v2.1 par pehli baar manual release
+3. v2.1.1+ installed users ko Home launch par update dialog milega; APK download aur install
+   in-app ho jayega. (v2.0 me updater nahi tha, isliye v2.1.1 par pehli baar manual release
    asset/APK install karna hoga.)
 
 **Bina Gradle ke manual command (agar kabhi local machine par chahiye):**
@@ -141,7 +141,7 @@ Saare builds, tests aur releases **GitHub Actions** me hote hain — phone par k
 # chahiye: JDK 17+, aapt2, zipalign, apksigner, python3
 ANDROID_JAR=/path/to/android-34/android.jar \
 ./scripts/build-apk.sh
-# -> dist/Mtools-2.1.apk
+# -> dist/Mtools-2.1.1.apk
 ```
 
 - `android.jar`: Android SDK platform 34
@@ -167,5 +167,5 @@ bash scripts/run-tests.sh
 - Application ID `com.nikhilyadav.passbookmaker` (internal) same rakha gaya hai taaki existing
   install par update ho sake; app ka visible naam **Mtools** hai.
 - v2.0 me Tool 1 (Passbook Maker) open hote hi crash hota tha (`tab_details` / `tab_preview`
-  `LinearLayout` ko `TextView` me cast karne se); v2.1 me labels alag bind hote hain aur crash fix
-  hai.
+  `LinearLayout` ko `TextView` me cast karne se); v2.1.1 me labels alag bind hote hain aur
+  crash fix hai.

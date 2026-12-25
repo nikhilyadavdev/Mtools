@@ -17,7 +17,7 @@
 - minSdk 24, target/compile 34, portrait; keep `WRITE_EXTERNAL_STORAGE maxSdkVersion=28`.
 - Add only `INTERNET` and `REQUEST_INSTALL_PACKAGES`.
 - All builds run in GitHub Actions; do not run local builds on the phone.
-- Version `2.1`, versionCode `6`, APK `Mtools-2.1.apk`.
+- Version `2.1.1`, versionCode `7`, APK `Mtools-2.1.1.apk`.
 
 ## Review Focus
 

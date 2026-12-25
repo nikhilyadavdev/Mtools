@@ -40,8 +40,8 @@ for styling.
 - **Signing:** the existing debug keystore (`keystore/mtools-debug.keystore`) is
   committed so GitHub Actions produces APKs with the same signature as the installed
   v2.0 app. It is a debug key with known password, not a security boundary.
-- **Versioning:** single source `version.properties` (`VERSION_NAME=2.1`,
-  `VERSION_CODE=6`), read by `scripts/build-apk.sh`, Gradle, and the workflow. Home
+- **Versioning:** single source `version.properties` (`VERSION_NAME=2.1.1`,
+  `VERSION_CODE=7`), read by `scripts/build-apk.sh`, Gradle, and the workflow. Home
   shows the installed version from `PackageManager`.
 - **CI:** `.github/workflows/build-apk.yml` on every push to `main` (and manual
   dispatch): JDK 17, Android platform 34, run `scripts/run-tests.sh`, build
@@ -60,7 +60,7 @@ for styling.
 
 ## Release / verification
 
-- Push `main`; GitHub Actions runs tests and publishes Release `v2.1` with
-  `Mtools-2.1.apk`.
-- v2.0 does not contain the updater, so the first move to v2.1 is a one-time manual
+- Push `main`; GitHub Actions runs tests and publishes Release `v2.1.1` with
+  `Mtools-2.1.1.apk`.
+- v2.0 does not contain the updater, so the first move to v2.1.1 is a one-time manual
   install from the release (or copied APK). Later bumps are prompted in-app.
