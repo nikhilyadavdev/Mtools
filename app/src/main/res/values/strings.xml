@@ -108,6 +108,10 @@
     <string name="btn_side_by_side">Side by side</string>
     <string name="btn_stack">Stack</string>
     <string name="arrange_reset">Reset</string>
+    <string name="arrange_print_style">Print style</string>
+    <string name="arrange_style_colour">Colour</string>
+    <string name="arrange_style_scan">Scan · Low ink</string>
+    <string name="arrange_scan_failed">Scan processing nahi hui; Colour mode use karein</string>
 
     <string name="update_dialog_subtitle">Naya version available hai</string>
     <string name="update_whats_new">What\'s new</string>

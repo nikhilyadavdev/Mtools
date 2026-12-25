@@ -1,3 +1,8 @@
+## Mtools 2.3.2
+
+- **Image to A4 PDF — Scan · Low ink**: Arrange screen par naya Print style. Default grayscale scan pila/grey background pure white karta hai, photo/text/QR clear rakhta hai aur ink bachata hai; Colour mode bhi available.
+- Scan preview aur Download/Share PDF me wahi output jata hai.
+
 ## Mtools 2.3.1
 
 - **Cash Counter UI**: note/coin images bade aur clear, quantity input bada, aur denomination amount ab label ke neeche saaf dikhta hai.

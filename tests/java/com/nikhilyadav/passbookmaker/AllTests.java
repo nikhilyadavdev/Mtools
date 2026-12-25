@@ -11,6 +11,7 @@ import com.nikhilyadav.passbookmaker.idpdf.CropMath;
 import com.nikhilyadav.passbookmaker.idpdf.CropRect;
 import com.nikhilyadav.passbookmaker.idpdf.ImageMath;
 import com.nikhilyadav.passbookmaker.idpdf.PlacedImage;
+import com.nikhilyadav.passbookmaker.idpdf.ScanFilter;
 import com.nikhilyadav.passbookmaker.idpdf.SlotSession;
 import com.nikhilyadav.passbookmaker.passbook.PassbookFormModel;
 import com.nikhilyadav.passbookmaker.passbook.PassbookLayout;
@@ -74,6 +75,26 @@ public final class AllTests {
         StringBuilder sb = new StringBuilder(s.length() * n);
         for (int i = 0; i < n; i++) sb.append(s);
         return sb.toString();
+    }
+
+    private static void fillRect(int[] px, int w, int x0, int y0, int x1, int y1, int color) {
+        for (int y = y0; y < y1; y++) {
+            for (int x = x0; x < x1; x++) {
+                px[y * w + x] = color;
+            }
+        }
+    }
+
+    private static int red(int argb) {
+        return (argb >> 16) & 0xFF;
+    }
+
+    private static int green(int argb) {
+        return (argb >> 8) & 0xFF;
+    }
+
+    private static int blue(int argb) {
+        return argb & 0xFF;
     }
 
     private static long utc(int year, int month, int day, int hour, int minute, int second) {
@@ -764,6 +785,98 @@ public final class AllTests {
                 assertEq("25 Dec 2026, 6:05 am", CashFormat.dateTime(ts, gmt), "dateTime");
                 assertEq("December 2026", CashFormat.monthLabel(ts, gmt), "monthLabel");
                 assertEq("DEC", CashFormat.monthBadge(ts, gmt), "monthBadge");
+            }
+        });
+
+        test("id scan filter: tinted paper turns white while photo and text stay visible", new Body() {
+            public void run() {
+                int w = 120;
+                int h = 80;
+                int[] px = new int[w * h];
+                Arrays.fill(px, 0xFFE6D7CD);
+                fillRect(px, w, 20, 20, 50, 60, 0xFFA08278);
+                fillRect(px, w, 65, 20, 110, 26, 0xFF232323);
+                fillRect(px, w, 65, 35, 100, 41, 0xFF232323);
+                fillRect(px, w, 65, 50, 105, 56, 0xFF232323);
+                fillRect(px, w, 65, 65, 95, 71, 0xFF232323);
+
+                ScanFilter.grayscaleScan(px, w, h);
+
+                assertEq(0xFFFFFFFF, px[5 * w + 5], "paper becomes pure white");
+                int photo = px[35 * w + 30];
+                int pv = red(photo);
+                assertTrue(pv >= 90 && pv <= 200, "photo midtone preserved: " + pv);
+                assertTrue(red(photo) == green(photo) && green(photo) == blue(photo),
+                        "scan output is grayscale");
+                int text = px[22 * w + 80];
+                assertTrue(red(text) <= 15, "dark text stays dark: " + red(text));
+                assertTrue((text & 0xFF000000) == 0xFF000000, "output stays opaque");
+            }
+        });
+
+        test("id scan filter: uneven warm paper gradient is whitened", new Body() {
+            public void run() {
+                int w = 160;
+                int h = 100;
+                int[] px = new int[w * h];
+                for (int y = 0; y < h; y++) {
+                    for (int x = 0; x < w; x++) {
+                        int base = 190 + (50 * x) / (w - 1);
+                        int r = Math.min(255, base + 10);
+                        int g = Math.max(0, base - 10);
+                        int b = Math.max(0, base - 20);
+                        px[y * w + x] = 0xFF000000 | (r << 16) | (g << 8) | b;
+                    }
+                }
+                fillRect(px, w, 140, 40, 155, 60, 0xFF303030);
+
+                ScanFilter.grayscaleScan(px, w, h);
+
+                int left = px[20 * w + 10];
+                int right = px[20 * w + 145];
+                assertTrue(red(left) >= 200, "darker gradient paper lifted: " + red(left));
+                assertTrue(red(right) >= 245, "bright gradient paper near white: " + red(right));
+                assertTrue(red(left) == green(left) && green(left) == blue(left),
+                        "gradient paper is neutral gray");
+                int text = px[50 * w + 147];
+                assertTrue(red(text) <= 15, "text on gradient stays dark: " + red(text));
+            }
+        });
+
+        test("id scan filter: dark photo without paper stays grayscale without blowing out", new Body() {
+            public void run() {
+                int w = 80;
+                int h = 60;
+                int[] px = new int[w * h];
+                Arrays.fill(px, 0xFF644028);
+                fillRect(px, w, 10, 10, 30, 30, 0xFF805030);
+
+                ScanFilter.grayscaleScan(px, w, h);
+
+                int bg = px[5 * w + 5];
+                assertTrue(red(bg) >= 50 && red(bg) <= 110, "dark scene not blown out: " + red(bg));
+                assertTrue(red(bg) == green(bg) && green(bg) == blue(bg), "dark scene grayscale");
+                int shape = px[20 * w + 20];
+                assertTrue(red(shape) > red(bg), "lighter shape remains lighter");
+            }
+        });
+
+        test("id scan filter: uniform light paper is white and invalid input is safe", new Body() {
+            public void run() {
+                int w = 40;
+                int h = 30;
+                int[] px = new int[w * h];
+                Arrays.fill(px, 0xFFE6DCD2);
+
+                ScanFilter.grayscaleScan(px, w, h);
+
+                assertEq(0xFFFFFFFF, px[5 * w + 5], "uniform tinted paper turns white");
+                assertEq(0xFFFFFFFF, px[20 * w + 20], "uniform tinted paper center white");
+
+                ScanFilter.grayscaleScan(null, 0, 0);
+                int[] tooShort = new int[]{0xFF123456};
+                ScanFilter.grayscaleScan(tooShort, 10, 10);
+                assertEq(0xFF123456, tooShort[0], "invalid buffer remains untouched");
             }
         });
 

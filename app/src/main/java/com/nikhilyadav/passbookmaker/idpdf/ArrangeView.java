@@ -114,6 +114,16 @@ public class ArrangeView extends View {
         invalidate();
     }
 
+    /** Swaps the preview bitmaps without resetting the arranged layout/selection. */
+    public void setBitmaps(List<Bitmap> bitmaps) {
+        this.bitmaps = bitmaps;
+        this.mode = MODE_NONE;
+        this.activeCorner = -1;
+        this.dragItem = null;
+        if (items != null && selected >= items.size()) selected = -1;
+        invalidate();
+    }
+
     public void notifyContentChanged() {
         if (items != null && selected >= items.size()) selected = -1;
         updatePageRect();

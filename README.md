@@ -1,7 +1,8 @@
 # Mtools
 
 Teen offline tools ek app me — **Passbook Maker** (bank account details se passbook-style A4 PDF),
-**Image to A4 PDF** (1–2 images ko crop karke A4 page par arrange karke single-page PDF), aur
+**Image to A4 PDF** (1–2 images ko crop karke A4 page par arrange karke low-ink scan ya colour
+single-page PDF), aur
 **Cash Counter** (bank cashier ke liye denomination-wise cash counting, payment apps aur
 calendar-month receipts). Poori UI native Android framework (Java + custom Views/Canvas) me hai:
 koi WebView nahi, koi third-party library nahi. App GitHub Releases se naya version check karke
@@ -53,9 +54,12 @@ in-app update kar sakti hai; saare tests/builds/releases GitHub Actions me hote 
 - **Arrange on A4** screen: A4 page canvas; image ko drag karke move karein ya corner handle se
   resize karein (aspect preserve, min width 10 mm, hamesha page ke andar); selected item par blue
   border + handles + size chip (`W × H mm`); quick actions **Side by side**, **Stack**, **Reset**;
-  **Download PDF** → `Downloads/id-card.pdf`, **Share**
+  **Print style** selector: **Scan · Low ink** (default) ya **Colour**. Scan mode pure-Java
+  grayscale filter se paper ka yellow/grey tint aur shadow flatten karke background pure white
+  karta hai, text/photo/QR visible rakhta hai aur printer ink bachata hai; **Download PDF** →
+  `Downloads/id-card.pdf`, **Share**
 - Output: single-page portrait A4 `id-card.pdf`, bilkul arrange preview jaisa, crop applied,
-  **koi watermark nahi**
+  chuni hui print style ke saath, **koi watermark nahi**
 - Session ke temp files `cacheDir/idpdf` + `cacheDir/media` me rehte hain aur tool band/exit hone
   par saaf ho jate hain
 
@@ -139,6 +143,7 @@ app/src/main/
       CropActivity.java, CropView.java    <- crop UI
       ArrangeActivity.java, ArrangeView.java <- arrange on A4
       ImagePdfWriter.java                 <- A4 PDF writer
+      ScanFilter.java, ScanProcessor.java <- pure-Java low-ink grayscale scan filter
       CropRect.java, CropMath.java, ImageMath.java, PlacedImage.java, ArrangeMath.java
     cash/
       Denomination.java, CashCount.java, Receipt.java
@@ -151,7 +156,7 @@ app/src/main/
   res/layout/, res/drawable/, res/values/  <- XML layouts, shapes/vectors, strings/colors
 version.properties                      <- VERSION_NAME / VERSION_CODE single source
 release-notes.md                        <- GitHub Release notes (in-app dialog me bhi dikhte hain)
-tests/java/com/nikhilyadav/passbookmaker/AllTests.java  <- pure-Java domain tests (38)
+tests/java/com/nikhilyadav/passbookmaker/AllTests.java  <- pure-Java domain tests (42)
 scripts/run-tests.sh                    <- domain tests (javac + java, no Android needed)
 scripts/build-apk.sh                    <- Gradle ke bina signed APK build
 docs/superpowers/                       <- design, plan, mockups
@@ -176,7 +181,7 @@ Saare builds, tests aur releases **GitHub Actions** me hote hain — phone par k
 
 - `main` par har push (ya Actions tab se manual **Build and Release APK** run) par workflow:
   1. JDK 17 + Android platform 34/build-tools 34.0.0 set up karta hai
-  2. `scripts/run-tests.sh` chalata hai (38 pure-Java tests)
+  2. `scripts/run-tests.sh` chalata hai (42 pure-Java tests)
   3. `scripts/build-apk.sh` se signed APK banata hai
   4. GitHub Release `<tag>` (jaise `v2.3.0`) par `Mtools-<version>.apk` asset publish karta hai
   5. APK ko workflow artifact `Mtools-<version>-apk` ke roop me bhi upload karta hai
@@ -201,7 +206,7 @@ KEYSTORE=/path/to/mtools-release.keystore \
 KEYSTORE_PASSWORD='<store-password>' KEY_PASSWORD='<key-password>' KEY_ALIAS=mtools-release \
 ANDROID_JAR=/path/to/android-34/android.jar \
 ./scripts/build-apk.sh
-# -> dist/Mtools-2.3.1.apk
+# -> dist/Mtools-2.3.2.apk
 ```
 
 - `android.jar`: Android SDK platform 34
@@ -218,7 +223,7 @@ ANDROID_JAR=/path/to/android-34/android.jar \
 
 ```bash
 bash scripts/run-tests.sh
-# -> All tests passed (38 tests)
+# -> All tests passed (42 tests)
 ```
 
 ## Notes
@@ -239,4 +244,4 @@ bash scripts/run-tests.sh
   `LinearLayout` ko `TextView` me cast karne se); v2.1.1 me labels alag bind hote hain aur
   crash fix hai. v2.1.2 me bank-logo toggle aur naya multi-tool icon add hua. v2.2.0 me
   poora UI modern refresh aur custom update dialogs add hue. v2.2.1 se APK release keystore
-  se signed hota hai. v2.3.0 me Cash Counter tool add hua aur v2.3.1 me note/coin images aur quantity input bade kiye gaye.
+  se signed hota hai. v2.3.0 me Cash Counter tool add hua, v2.3.1 me note/coin images aur quantity input bade kiye gaye, aur v2.3.2 me Image to A4 PDF me Scan · Low ink print style add hua.
