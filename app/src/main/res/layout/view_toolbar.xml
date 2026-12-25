@@ -4,18 +4,18 @@
     android:layout_height="wrap_content"
     android:background="@drawable/bg_appbar"
     android:gravity="center_vertical"
-    android:minHeight="@dimen/toolbar_height"
+    android:minHeight="70dp"
     android:orientation="horizontal"
-    android:paddingStart="4dp"
-    android:paddingTop="8dp"
-    android:paddingEnd="14dp"
-    android:paddingBottom="10dp">
+    android:paddingStart="8dp"
+    android:paddingTop="10dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="14dp">
 
     <ImageButton
         android:id="@+id/toolbar_back"
         android:layout_width="44dp"
         android:layout_height="44dp"
-        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:background="@drawable/bg_icon_button"
         android:contentDescription="@string/back"
         android:padding="10dp"
         android:scaleType="centerInside"
@@ -25,7 +25,7 @@
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="4dp"
+        android:layout_marginStart="8dp"
         android:layout_weight="1"
         android:orientation="vertical">
 
@@ -34,23 +34,23 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
-            android:fontFamily="sans-serif-medium"
+            android:fontFamily="sans-serif"
             android:includeFontPadding="false"
             android:maxLines="1"
             android:textColor="@color/white"
-            android:textSize="17sp"
+            android:textSize="18sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/toolbar_subtitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
+            android:layout_marginTop="3dp"
             android:ellipsize="end"
             android:includeFontPadding="false"
             android:maxLines="1"
-            android:textColor="#D9FFFFFF"
-            android:textSize="11sp" />
+            android:textColor="#DBEAFE"
+            android:textSize="12sp" />
     </LinearLayout>
 
     <TextView
@@ -59,11 +59,13 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
         android:background="@drawable/bg_badge"
-        android:paddingStart="9dp"
-        android:paddingTop="4dp"
-        android:paddingEnd="9dp"
-        android:paddingBottom="4dp"
+        android:includeFontPadding="false"
+        android:letterSpacing="0.04"
+        android:paddingStart="10dp"
+        android:paddingTop="5dp"
+        android:paddingEnd="10dp"
+        android:paddingBottom="5dp"
         android:textColor="@color/white"
-        android:textSize="10sp"
+        android:textSize="10.5sp"
         android:textStyle="bold" />
 </LinearLayout>

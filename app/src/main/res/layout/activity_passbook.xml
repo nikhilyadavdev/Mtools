@@ -20,9 +20,9 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingStart="16dp"
-            android:paddingTop="14dp"
+            android:paddingTop="16dp"
             android:paddingEnd="16dp"
-            android:paddingBottom="16dp">
+            android:paddingBottom="20dp">
 
             <!-- ================= Details panel ================= -->
             <LinearLayout
@@ -37,16 +37,16 @@
                     android:background="@drawable/bg_intro_card"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:padding="12dp">
+                    android:padding="16dp">
 
                     <FrameLayout
-                        android:layout_width="38dp"
-                        android:layout_height="38dp"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
                         android:background="@drawable/bg_intro_icon">
 
                         <ImageView
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
                             android:layout_gravity="center"
                             android:contentDescription="@null"
                             android:src="@drawable/ic_edit"
@@ -56,27 +56,28 @@
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
+                        android:layout_marginStart="14dp"
                         android:layout_weight="1"
                         android:orientation="vertical">
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif"
                             android:includeFontPadding="false"
                             android:text="@string/passbook_intro_title"
-                            android:textColor="#103A73"
-                            android:textSize="14sp"
+                            android:textColor="#1E3A8A"
+                            android:textSize="15sp"
                             android:textStyle="bold" />
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="3dp"
+                            android:layout_marginTop="4dp"
                             android:lineSpacingExtra="2dp"
                             android:text="@string/passbook_intro_text"
-                            android:textColor="#4B6790"
-                            android:textSize="12sp" />
+                            android:textColor="#475569"
+                            android:textSize="12.5sp" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -84,307 +85,282 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
-                    android:layout_marginTop="14dp"
+                    android:layout_marginTop="18dp"
                     android:layout_marginEnd="4dp"
-                    android:layout_marginBottom="8dp"
+                    android:layout_marginBottom="10dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
                     <TextView
+                        style="@style/TextAppearance.Mtools.SectionLabel"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:includeFontPadding="false"
-                        android:letterSpacing="0.08"
-                        android:text="@string/passbook_section_details"
-                        android:textColor="@color/muted"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
+                        android:text="@string/passbook_section_details" />
 
                     <TextView
                         android:id="@+id/btn_reset"
+                        style="@style/Widget.Mtools.Button.Chip"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:background="?android:attr/selectableItemBackground"
-                        android:clickable="true"
                         android:drawableStart="@drawable/ic_reset"
-                        android:drawablePadding="4dp"
-                        android:drawableTint="@color/primary"
-                        android:focusable="true"
-                        android:gravity="center_vertical"
-                        android:includeFontPadding="false"
-                        android:padding="6dp"
+                        android:paddingStart="10dp"
+                        android:paddingTop="7dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="7dp"
                         android:text="@string/passbook_reset"
                         android:textColor="@color/primary"
-                        android:textSize="12.5sp"
-                        android:textStyle="bold" />
+                        android:textSize="12.5sp" />
                 </LinearLayout>
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_card"
+                    android:elevation="1dp"
                     android:orientation="vertical"
-                    android:padding="12dp">
+                    android:padding="16dp">
 
-                    <!-- CIF -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="0dp"
                         android:orientation="vertical">
 
                         <TextView
+                            style="@style/TextAppearance.Mtools.FieldLabel"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:includeFontPadding="false"
-                            android:text="@string/field_cif"
-                            android:textColor="@color/muted"
-                            android:textSize="10sp"
-                            android:textStyle="bold" />
+                            android:text="@string/field_cif" />
 
                         <EditText
                             android:id="@+id/f_cif"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
+                            android:layout_marginTop="6dp"
                             android:background="@drawable/bg_input"
+                            android:gravity="center_vertical"
                             android:hint="@string/hint_cif"
                             android:imeOptions="actionNext"
                             android:importantForAutofill="no"
                             android:includeFontPadding="false"
                             android:inputType="textCapCharacters|textNoSuggestions"
-                            android:minHeight="44dp"
-                            android:paddingStart="12dp"
-                            android:paddingTop="10dp"
-                            android:paddingEnd="12dp"
-                            android:paddingBottom="10dp"
+                            android:minHeight="48dp"
+                            android:paddingStart="14dp"
+                            android:paddingTop="12dp"
+                            android:paddingEnd="14dp"
+                            android:paddingBottom="12dp"
                             android:singleLine="true"
                             android:textColor="@color/text"
                             android:textColorHint="@color/hint"
-                            android:textSize="14sp" />
+                            android:textSize="15sp" />
                     </LinearLayout>
 
-                    <!-- Account number -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
+                        android:layout_marginTop="14dp"
                         android:orientation="vertical">
 
                         <TextView
+                            style="@style/TextAppearance.Mtools.FieldLabel"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:includeFontPadding="false"
-                            android:text="@string/field_acct"
-                            android:textColor="@color/muted"
-                            android:textSize="10sp"
-                            android:textStyle="bold" />
+                            android:text="@string/field_acct" />
 
                         <EditText
                             android:id="@+id/f_acct"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
+                            android:layout_marginTop="6dp"
                             android:background="@drawable/bg_input"
+                            android:gravity="center_vertical"
                             android:hint="@string/hint_acct"
                             android:imeOptions="actionNext"
                             android:importantForAutofill="no"
                             android:includeFontPadding="false"
                             android:inputType="textCapCharacters|textNoSuggestions"
-                            android:minHeight="44dp"
-                            android:paddingStart="12dp"
-                            android:paddingTop="10dp"
-                            android:paddingEnd="12dp"
-                            android:paddingBottom="10dp"
+                            android:minHeight="48dp"
+                            android:paddingStart="14dp"
+                            android:paddingTop="12dp"
+                            android:paddingEnd="14dp"
+                            android:paddingBottom="12dp"
                             android:singleLine="true"
                             android:textColor="@color/text"
                             android:textColorHint="@color/hint"
-                            android:textSize="14sp" />
+                            android:textSize="15sp" />
                     </LinearLayout>
 
-                    <!-- IFSC -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
+                        android:layout_marginTop="14dp"
                         android:orientation="vertical">
 
                         <TextView
+                            style="@style/TextAppearance.Mtools.FieldLabel"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:includeFontPadding="false"
-                            android:text="@string/field_ifsc"
-                            android:textColor="@color/muted"
-                            android:textSize="10sp"
-                            android:textStyle="bold" />
+                            android:text="@string/field_ifsc" />
 
                         <EditText
                             android:id="@+id/f_ifsc"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
+                            android:layout_marginTop="6dp"
                             android:background="@drawable/bg_input"
+                            android:gravity="center_vertical"
+                            android:hint="@string/hint_ifsc"
                             android:imeOptions="actionNext"
                             android:importantForAutofill="no"
                             android:includeFontPadding="false"
                             android:inputType="textCapCharacters|textNoSuggestions"
-                            android:minHeight="44dp"
-                            android:paddingStart="12dp"
-                            android:paddingTop="10dp"
-                            android:paddingEnd="12dp"
-                            android:paddingBottom="10dp"
+                            android:minHeight="48dp"
+                            android:paddingStart="14dp"
+                            android:paddingTop="12dp"
+                            android:paddingEnd="14dp"
+                            android:paddingBottom="12dp"
                             android:singleLine="true"
                             android:textColor="@color/text"
                             android:textColorHint="@color/hint"
-                            android:textSize="14sp" />
+                            android:textSize="15sp" />
                     </LinearLayout>
 
-                    <!-- A/C holder -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
+                        android:layout_marginTop="14dp"
                         android:orientation="vertical">
 
                         <TextView
+                            style="@style/TextAppearance.Mtools.FieldLabel"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:includeFontPadding="false"
-                            android:text="@string/field_holder"
-                            android:textColor="@color/muted"
-                            android:textSize="10sp"
-                            android:textStyle="bold" />
+                            android:text="@string/field_holder" />
 
                         <EditText
                             android:id="@+id/f_holder"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
+                            android:layout_marginTop="6dp"
                             android:background="@drawable/bg_input"
+                            android:gravity="center_vertical"
                             android:hint="@string/hint_holder"
                             android:imeOptions="actionNext"
                             android:importantForAutofill="no"
                             android:includeFontPadding="false"
                             android:inputType="textCapCharacters|textNoSuggestions"
-                            android:minHeight="44dp"
-                            android:paddingStart="12dp"
-                            android:paddingTop="10dp"
-                            android:paddingEnd="12dp"
-                            android:paddingBottom="10dp"
+                            android:minHeight="48dp"
+                            android:paddingStart="14dp"
+                            android:paddingTop="12dp"
+                            android:paddingEnd="14dp"
+                            android:paddingBottom="12dp"
                             android:singleLine="true"
                             android:textColor="@color/text"
                             android:textColorHint="@color/hint"
-                            android:textSize="14sp" />
+                            android:textSize="15sp" />
                     </LinearLayout>
 
-                    <!-- Occupation -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
+                        android:layout_marginTop="14dp"
                         android:orientation="vertical">
 
                         <TextView
+                            style="@style/TextAppearance.Mtools.FieldLabel"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:includeFontPadding="false"
-                            android:text="@string/field_occ"
-                            android:textColor="@color/muted"
-                            android:textSize="10sp"
-                            android:textStyle="bold" />
+                            android:text="@string/field_occ" />
 
                         <EditText
                             android:id="@+id/f_occ"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
+                            android:layout_marginTop="6dp"
                             android:background="@drawable/bg_input"
+                            android:gravity="center_vertical"
                             android:hint="@string/hint_occ"
                             android:imeOptions="actionNext"
                             android:importantForAutofill="no"
                             android:includeFontPadding="false"
                             android:inputType="textCapCharacters|textNoSuggestions"
-                            android:minHeight="44dp"
-                            android:paddingStart="12dp"
-                            android:paddingTop="10dp"
-                            android:paddingEnd="12dp"
-                            android:paddingBottom="10dp"
+                            android:minHeight="48dp"
+                            android:paddingStart="14dp"
+                            android:paddingTop="12dp"
+                            android:paddingEnd="14dp"
+                            android:paddingBottom="12dp"
                             android:singleLine="true"
                             android:textColor="@color/text"
                             android:textColorHint="@color/hint"
-                            android:textSize="14sp" />
+                            android:textSize="15sp" />
                     </LinearLayout>
 
-                    <!-- Communication address -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
+                        android:layout_marginTop="14dp"
                         android:orientation="vertical">
 
                         <TextView
+                            style="@style/TextAppearance.Mtools.FieldLabel"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:includeFontPadding="false"
-                            android:text="@string/field_addr"
-                            android:textColor="@color/muted"
-                            android:textSize="10sp"
-                            android:textStyle="bold" />
+                            android:text="@string/field_addr" />
 
                         <EditText
                             android:id="@+id/f_addr"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
+                            android:layout_marginTop="6dp"
                             android:background="@drawable/bg_input"
+                            android:gravity="center_vertical"
                             android:hint="@string/hint_addr"
                             android:imeOptions="actionNext"
                             android:importantForAutofill="no"
                             android:includeFontPadding="false"
                             android:inputType="textCapCharacters|textNoSuggestions"
-                            android:minHeight="44dp"
-                            android:paddingStart="12dp"
-                            android:paddingTop="10dp"
-                            android:paddingEnd="12dp"
-                            android:paddingBottom="10dp"
+                            android:minHeight="48dp"
+                            android:paddingStart="14dp"
+                            android:paddingTop="12dp"
+                            android:paddingEnd="14dp"
+                            android:paddingBottom="12dp"
                             android:singleLine="true"
                             android:textColor="@color/text"
                             android:textColorHint="@color/hint"
-                            android:textSize="14sp" />
+                            android:textSize="15sp" />
                     </LinearLayout>
 
                     <!-- Nominee -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
+                        android:layout_marginTop="14dp"
                         android:orientation="vertical">
 
                         <TextView
+                            style="@style/TextAppearance.Mtools.FieldLabel"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:includeFontPadding="false"
-                            android:text="@string/field_nominee"
-                            android:textColor="@color/muted"
-                            android:textSize="10sp"
-                            android:textStyle="bold" />
+                            android:text="@string/field_nominee" />
 
                         <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
+                            android:layout_marginTop="6dp"
                             android:background="@drawable/bg_segmented"
                             android:orientation="horizontal"
-                            android:padding="3dp">
+                            android:padding="4dp">
 
                             <TextView
                                 android:id="@+id/btn_nom_yes"
-                                android:layout_width="68dp"
-                                android:layout_height="34dp"
+                                android:layout_width="72dp"
+                                android:layout_height="36dp"
                                 android:background="?android:attr/selectableItemBackground"
                                 android:clickable="true"
                                 android:focusable="true"
                                 android:gravity="center"
+                                android:includeFontPadding="false"
                                 android:text="@string/nominee_yes"
                                 android:textColor="@color/muted"
                                 android:textSize="13sp"
@@ -392,13 +368,14 @@
 
                             <TextView
                                 android:id="@+id/btn_nom_no"
-                                android:layout_width="68dp"
-                                android:layout_height="34dp"
-                                android:layout_marginStart="2dp"
+                                android:layout_width="72dp"
+                                android:layout_height="36dp"
+                                android:layout_marginStart="4dp"
                                 android:background="@drawable/bg_seg_on"
                                 android:clickable="true"
                                 android:focusable="true"
                                 android:gravity="center"
+                                android:includeFontPadding="false"
                                 android:text="@string/nominee_no"
                                 android:textColor="@color/white"
                                 android:textSize="13sp"
@@ -406,41 +383,39 @@
                         </LinearLayout>
                     </LinearLayout>
 
-                    <!-- MICR -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
+                        android:layout_marginTop="14dp"
                         android:orientation="vertical">
 
                         <TextView
+                            style="@style/TextAppearance.Mtools.FieldLabel"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:includeFontPadding="false"
-                            android:text="@string/field_micr"
-                            android:textColor="@color/muted"
-                            android:textSize="10sp"
-                            android:textStyle="bold" />
+                            android:text="@string/field_micr" />
 
                         <EditText
                             android:id="@+id/f_micr"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
+                            android:layout_marginTop="6dp"
                             android:background="@drawable/bg_input"
+                            android:gravity="center_vertical"
+                            android:hint="@string/hint_micr"
                             android:imeOptions="actionDone"
                             android:importantForAutofill="no"
                             android:includeFontPadding="false"
                             android:inputType="textCapCharacters|textNoSuggestions"
-                            android:minHeight="44dp"
-                            android:paddingStart="12dp"
-                            android:paddingTop="10dp"
-                            android:paddingEnd="12dp"
-                            android:paddingBottom="10dp"
+                            android:minHeight="48dp"
+                            android:paddingStart="14dp"
+                            android:paddingTop="12dp"
+                            android:paddingEnd="14dp"
+                            android:paddingBottom="12dp"
                             android:singleLine="true"
                             android:textColor="@color/text"
                             android:textColorHint="@color/hint"
-                            android:textSize="14sp" />
+                            android:textSize="15sp" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -449,22 +424,23 @@
                     android:id="@+id/bank_logo_row"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="14dp"
                     android:background="@drawable/bg_card"
                     android:clickable="true"
+                    android:elevation="1dp"
                     android:focusable="true"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:padding="12dp">
+                    android:padding="14dp">
 
                     <FrameLayout
-                        android:layout_width="38dp"
-                        android:layout_height="38dp"
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
                         android:background="@drawable/bg_intro_icon">
 
                         <ImageView
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
+                            android:layout_width="21dp"
+                            android:layout_height="21dp"
                             android:layout_gravity="center"
                             android:contentDescription="@null"
                             android:src="@drawable/ic_passbook"
@@ -481,10 +457,11 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif"
                             android:includeFontPadding="false"
                             android:text="@string/passbook_bank_logo_title"
                             android:textColor="@color/text"
-                            android:textSize="13.5sp"
+                            android:textSize="14sp"
                             android:textStyle="bold" />
 
                         <TextView
@@ -494,7 +471,7 @@
                             android:lineSpacingExtra="2dp"
                             android:text="@string/passbook_bank_logo_desc"
                             android:textColor="@color/muted"
-                            android:textSize="11.5sp" />
+                            android:textSize="12sp" />
                     </LinearLayout>
 
                     <Switch
@@ -511,7 +488,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="2dp"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="14dp"
                     android:layout_marginEnd="2dp"
                     android:orientation="horizontal">
 
@@ -520,34 +497,34 @@
                         android:layout_height="wrap_content"
                         android:background="@drawable/bg_chip"
                         android:includeFontPadding="false"
-                        android:paddingStart="10dp"
-                        android:paddingTop="5dp"
-                        android:paddingEnd="10dp"
-                        android:paddingBottom="5dp"
+                        android:paddingStart="11dp"
+                        android:paddingTop="6dp"
+                        android:paddingEnd="11dp"
+                        android:paddingBottom="6dp"
                         android:text="@string/chip_a4"
                         android:textColor="@color/muted"
-                        android:textSize="10.5sp" />
+                        android:textSize="11sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="6dp"
+                        android:layout_marginStart="8dp"
                         android:background="@drawable/bg_chip_green"
                         android:includeFontPadding="false"
-                        android:paddingStart="10dp"
-                        android:paddingTop="5dp"
-                        android:paddingEnd="10dp"
-                        android:paddingBottom="5dp"
+                        android:paddingStart="11dp"
+                        android:paddingTop="6dp"
+                        android:paddingEnd="11dp"
+                        android:paddingBottom="6dp"
                         android:text="@string/chip_max_pt"
                         android:textColor="@color/green"
-                        android:textSize="10.5sp" />
+                        android:textSize="11sp" />
                 </LinearLayout>
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="2dp"
-                    android:layout_marginTop="6dp"
+                    android:layout_marginTop="8dp"
                     android:layout_marginEnd="2dp"
                     android:orientation="horizontal">
 
@@ -556,27 +533,27 @@
                         android:layout_height="wrap_content"
                         android:background="@drawable/bg_chip_orange"
                         android:includeFontPadding="false"
-                        android:paddingStart="10dp"
-                        android:paddingTop="5dp"
-                        android:paddingEnd="10dp"
-                        android:paddingBottom="5dp"
+                        android:paddingStart="11dp"
+                        android:paddingTop="6dp"
+                        android:paddingEnd="11dp"
+                        android:paddingBottom="6dp"
                         android:text="@string/chip_limit"
                         android:textColor="@color/orange"
-                        android:textSize="10.5sp" />
+                        android:textSize="11sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="6dp"
+                        android:layout_marginStart="8dp"
                         android:background="@drawable/bg_chip"
                         android:includeFontPadding="false"
-                        android:paddingStart="10dp"
-                        android:paddingTop="5dp"
-                        android:paddingEnd="10dp"
-                        android:paddingBottom="5dp"
+                        android:paddingStart="11dp"
+                        android:paddingTop="6dp"
+                        android:paddingEnd="11dp"
+                        android:paddingBottom="6dp"
                         android:text="@string/chip_flipped"
                         android:textColor="@color/muted"
-                        android:textSize="10.5sp" />
+                        android:textSize="11sp" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -603,21 +580,18 @@
                         android:orientation="vertical">
 
                         <TextView
+                            style="@style/TextAppearance.Mtools.Title"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:includeFontPadding="false"
-                            android:text="@string/preview_title"
-                            android:textColor="@color/text"
-                            android:textSize="17sp"
-                            android:textStyle="bold" />
+                            android:text="@string/preview_title" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
+                            android:layout_marginTop="4dp"
                             android:text="@string/preview_subtitle"
                             android:textColor="@color/muted"
-                            android:textSize="11sp" />
+                            android:textSize="12.5sp" />
                     </LinearLayout>
 
                     <TextView
@@ -626,25 +600,26 @@
                         android:layout_height="wrap_content"
                         android:background="@drawable/bg_size_pill"
                         android:includeFontPadding="false"
-                        android:paddingStart="10dp"
-                        android:paddingTop="5dp"
-                        android:paddingEnd="10dp"
-                        android:paddingBottom="5dp"
+                        android:paddingStart="12dp"
+                        android:paddingTop="6dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="6dp"
                         android:text="13 pt"
                         android:textColor="@color/primary"
-                        android:textSize="11sp"
+                        android:textSize="11.5sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="18dp"
-                    android:layout_marginTop="12dp"
-                    android:layout_marginEnd="18dp"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginTop="14dp"
+                    android:layout_marginEnd="16dp"
                     android:background="@drawable/bg_preview_card"
+                    android:elevation="2dp"
                     android:orientation="vertical"
-                    android:padding="8dp">
+                    android:padding="10dp">
 
                     <com.nikhilyadav.passbookmaker.passbook.PassbookPreviewView
                         android:id="@+id/passbook_preview"
@@ -656,7 +631,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="3dp"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="12dp"
                     android:layout_marginEnd="3dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
@@ -668,63 +643,142 @@
                         android:orientation="horizontal">
 
                         <View
-                            android:layout_width="7dp"
-                            android:layout_height="7dp"
+                            android:layout_width="8dp"
+                            android:layout_height="8dp"
                             android:background="@drawable/dot_red" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="4dp"
+                            android:layout_marginStart="5dp"
                             android:text="@string/legend_limit"
                             android:textColor="@color/muted"
-                            android:textSize="10sp" />
+                            android:textSize="11sp" />
                     </LinearLayout>
 
                     <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
+                        android:layout_marginStart="14dp"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
                         <View
-                            android:layout_width="7dp"
-                            android:layout_height="7dp"
+                            android:layout_width="8dp"
+                            android:layout_height="8dp"
                             android:background="@drawable/dot_green" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="4dp"
+                            android:layout_marginStart="5dp"
                             android:text="@string/legend_text"
                             android:textColor="@color/muted"
-                            android:textSize="10sp" />
+                            android:textSize="11sp" />
                     </LinearLayout>
 
                     <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
+                        android:layout_marginStart="14dp"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
                         <View
-                            android:layout_width="7dp"
-                            android:layout_height="7dp"
+                            android:layout_width="8dp"
+                            android:layout_height="8dp"
                             android:background="@drawable/dot_orange" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="4dp"
+                            android:layout_marginStart="5dp"
                             android:text="@string/legend_free"
                             android:textColor="@color/muted"
-                            android:textSize="10sp" />
+                            android:textSize="11sp" />
                     </LinearLayout>
                 </LinearLayout>
 
                 <!-- 2 x 2 stats -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_stat_card"
+                        android:elevation="1dp"
+                        android:orientation="vertical"
+                        android:padding="12dp">
+
+                        <TextView
+                            style="@style/TextAppearance.Mtools.StatLabel"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/stat_text_height" />
+
+                        <TextView
+                            android:id="@+id/stat_height"
+                            style="@style/TextAppearance.Mtools.StatValue"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="0.0 cm"
+                            android:textColor="@color/text" />
+
+                        <TextView
+                            android:id="@+id/stat_height_sub"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:includeFontPadding="false"
+                            android:text="@string/stat_text_height_sub"
+                            android:textColor="@color/muted"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/stat_bottom_card"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_stat_ok"
+                        android:elevation="1dp"
+                        android:orientation="vertical"
+                        android:padding="12dp">
+
+                        <TextView
+                            style="@style/TextAppearance.Mtools.StatLabel"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/stat_bottom" />
+
+                        <TextView
+                            android:id="@+id/stat_bottom"
+                            style="@style/TextAppearance.Mtools.StatValue"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="0.0 cm"
+                            android:textColor="@color/green" />
+
+                        <TextView
+                            android:id="@+id/stat_bottom_sub"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:includeFontPadding="false"
+                            android:text="@string/stat_bottom_ok"
+                            android:textColor="@color/green"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -736,169 +790,70 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:background="@drawable/bg_stat_card"
+                        android:elevation="1dp"
                         android:orientation="vertical"
-                        android:padding="10dp">
+                        android:padding="12dp">
 
                         <TextView
+                            style="@style/TextAppearance.Mtools.StatLabel"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:includeFontPadding="false"
-                            android:letterSpacing="0.03"
-                            android:text="@string/stat_text_height"
-                            android:textColor="@color/muted"
-                            android:textSize="9.5sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/stat_height"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="3dp"
-                            android:includeFontPadding="false"
-                            android:text="0.0 cm"
-                            android:textColor="@color/text"
-                            android:textSize="17sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/stat_height_sub"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:includeFontPadding="false"
-                            android:text="@string/stat_text_height_sub"
-                            android:textColor="@color/muted"
-                            android:textSize="10sp" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:id="@+id/stat_bottom_card"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_stat_ok"
-                        android:orientation="vertical"
-                        android:padding="10dp">
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:includeFontPadding="false"
-                            android:letterSpacing="0.03"
-                            android:text="@string/stat_bottom"
-                            android:textColor="@color/muted"
-                            android:textSize="9.5sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/stat_bottom"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="3dp"
-                            android:includeFontPadding="false"
-                            android:text="0.0 cm"
-                            android:textColor="@color/green"
-                            android:textSize="17sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/stat_bottom_sub"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:includeFontPadding="false"
-                            android:text="@string/stat_bottom_ok"
-                            android:textColor="@color/green"
-                            android:textSize="10sp" />
-                    </LinearLayout>
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:orientation="horizontal">
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_stat_card"
-                        android:orientation="vertical"
-                        android:padding="10dp">
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:includeFontPadding="false"
-                            android:letterSpacing="0.03"
-                            android:text="@string/stat_remaining"
-                            android:textColor="@color/muted"
-                            android:textSize="9.5sp"
-                            android:textStyle="bold" />
+                            android:text="@string/stat_remaining" />
 
                         <TextView
                             android:id="@+id/stat_remaining"
+                            style="@style/TextAppearance.Mtools.StatValue"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="3dp"
-                            android:includeFontPadding="false"
+                            android:layout_marginTop="4dp"
                             android:text="0.0 cm"
-                            android:textColor="@color/text"
-                            android:textSize="17sp"
-                            android:textStyle="bold" />
+                            android:textColor="@color/text" />
 
                         <TextView
                             android:id="@+id/stat_remaining_sub"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
+                            android:layout_marginTop="3dp"
                             android:includeFontPadding="false"
                             android:text="@string/stat_remaining_sub"
                             android:textColor="@color/muted"
-                            android:textSize="10sp" />
+                            android:textSize="11sp" />
                     </LinearLayout>
 
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
+                        android:layout_marginStart="10dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_stat_card"
+                        android:elevation="1dp"
                         android:orientation="vertical"
-                        android:padding="10dp">
+                        android:padding="12dp">
 
                         <TextView
+                            style="@style/TextAppearance.Mtools.StatLabel"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:includeFontPadding="false"
-                            android:letterSpacing="0.03"
-                            android:text="@string/stat_font"
-                            android:textColor="@color/muted"
-                            android:textSize="9.5sp"
-                            android:textStyle="bold" />
+                            android:text="@string/stat_font" />
 
                         <TextView
                             android:id="@+id/stat_font"
+                            style="@style/TextAppearance.Mtools.StatValue"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="3dp"
-                            android:includeFontPadding="false"
+                            android:layout_marginTop="4dp"
                             android:text="13 pt"
-                            android:textColor="@color/text"
-                            android:textSize="17sp"
-                            android:textStyle="bold" />
+                            android:textColor="@color/text" />
 
                         <TextView
                             android:id="@+id/stat_font_sub"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
+                            android:layout_marginTop="3dp"
                             android:includeFontPadding="false"
                             android:text="@string/stat_font_max_sub"
                             android:textColor="@color/muted"
-                            android:textSize="10sp" />
+                            android:textSize="11sp" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -907,22 +862,22 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="3dp"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="12dp"
                     android:layout_marginEnd="3dp"
                     android:includeFontPadding="false"
                     android:textColor="@color/muted"
-                    android:textSize="11sp" />
+                    android:textSize="12sp" />
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="10dp"
                     android:background="@drawable/bg_preview_card"
-                    android:lineSpacingExtra="2dp"
-                    android:padding="10dp"
+                    android:lineSpacingExtra="3dp"
+                    android:padding="14dp"
                     android:text="@string/passbook_note"
                     android:textColor="@color/muted"
-                    android:textSize="11.5sp" />
+                    android:textSize="12.5sp" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>
@@ -932,49 +887,35 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/surface"
-        android:elevation="6dp"
+        android:elevation="8dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="12dp"
-        android:paddingTop="9dp"
-        android:paddingEnd="12dp"
-        android:paddingBottom="9dp">
+        android:paddingStart="14dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="14dp"
+        android:paddingBottom="12dp">
 
         <TextView
             android:id="@+id/btn_pdf"
+            style="@style/Widget.Mtools.Button.Primary"
             android:layout_width="0dp"
-            android:layout_height="48dp"
+            android:layout_height="52dp"
             android:layout_weight="1"
-            android:background="@drawable/bg_btn_primary"
-            android:clickable="true"
             android:drawableStart="@drawable/ic_download"
-            android:drawablePadding="6dp"
-            android:drawableTint="@color/white"
-            android:focusable="true"
-            android:gravity="center"
             android:text="@string/download_pdf"
-            android:textColor="@color/white"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+            android:textSize="14.5sp" />
 
         <TextView
             android:id="@+id/btn_share"
+            style="@style/Widget.Mtools.Button.Tonal"
             android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:layout_marginStart="8dp"
-            android:background="@drawable/bg_btn_share"
-            android:clickable="true"
+            android:layout_height="52dp"
+            android:layout_marginStart="10dp"
             android:drawableStart="@drawable/ic_share"
-            android:drawablePadding="6dp"
-            android:drawableTint="@color/green"
-            android:focusable="true"
-            android:gravity="center"
-            android:paddingStart="16dp"
-            android:paddingEnd="18dp"
+            android:paddingStart="18dp"
+            android:paddingEnd="20dp"
             android:text="@string/share"
-            android:textColor="@color/green"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+            android:textSize="14.5sp" />
     </LinearLayout>
 
     <!-- Bottom navigation tabs -->
@@ -982,7 +923,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/surface"
-        android:elevation="8dp"
+        android:elevation="10dp"
         android:orientation="horizontal">
 
         <LinearLayout
@@ -995,19 +936,19 @@
             android:focusable="true"
             android:gravity="center"
             android:orientation="vertical"
-            android:paddingTop="7dp"
-            android:paddingBottom="8dp">
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp">
 
             <FrameLayout
                 android:id="@+id/tab_details_tile"
-                android:layout_width="34dp"
-                android:layout_height="24dp"
+                android:layout_width="44dp"
+                android:layout_height="28dp"
                 android:background="@drawable/bg_nav_active">
 
                 <ImageView
                     android:id="@+id/tab_details_icon"
-                    android:layout_width="19dp"
-                    android:layout_height="19dp"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
                     android:layout_gravity="center"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_details"
@@ -1018,11 +959,11 @@
                 android:id="@+id/tab_details_label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
+                android:layout_marginTop="4dp"
                 android:includeFontPadding="false"
                 android:text="@string/tab_details"
                 android:textColor="@color/primary"
-                android:textSize="11sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -1036,18 +977,18 @@
             android:focusable="true"
             android:gravity="center"
             android:orientation="vertical"
-            android:paddingTop="7dp"
-            android:paddingBottom="8dp">
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp">
 
             <FrameLayout
                 android:id="@+id/tab_preview_tile"
-                android:layout_width="34dp"
-                android:layout_height="24dp">
+                android:layout_width="44dp"
+                android:layout_height="28dp">
 
                 <ImageView
                     android:id="@+id/tab_preview_icon"
-                    android:layout_width="19dp"
-                    android:layout_height="19dp"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
                     android:layout_gravity="center"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_preview"
@@ -1058,11 +999,11 @@
                 android:id="@+id/tab_preview_label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
+                android:layout_marginTop="4dp"
                 android:includeFontPadding="false"
                 android:text="@string/tab_preview"
                 android:textColor="@color/muted"
-                android:textSize="11sp" />
+                android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

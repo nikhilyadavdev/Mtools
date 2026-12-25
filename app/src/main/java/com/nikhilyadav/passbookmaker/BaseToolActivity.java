@@ -65,9 +65,10 @@ public abstract class BaseToolActivity extends Activity {
             snackView.setBackgroundResource(R.drawable.bg_snackbar);
             snackView.setTextColor(0xFFFFFFFF);
             snackView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
-            snackView.setTypeface(Typeface.DEFAULT_BOLD);
+            snackView.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
             snackView.setGravity(Gravity.CENTER);
-            snackView.setElevation(dp(6));
+            snackView.setElevation(dp(8));
+            snackView.setLineSpacing(dp(2), 1f);
             snackView.setClickable(false);
             snackView.setFocusable(false);
 

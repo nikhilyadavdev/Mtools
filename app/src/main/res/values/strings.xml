@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">Mtools</string>
     <string name="home_subtitle">Sab tools ek jagah</string>
-    <string name="home_version">v2.1.2</string>
+    <string name="home_version">v2.2.0</string>
     <string name="home_heading">Tools</string>
     <string name="home_question">Kaunsa tool use karna hai?</string>
     <string name="home_footer">Offline tools · updates GitHub Releases se</string>
@@ -40,6 +40,8 @@
     <string name="field_micr">MICR CODE</string>
     <string name="hint_cif">CIF number</string>
     <string name="hint_acct">Account number</string>
+    <string name="hint_ifsc">IFSC code</string>
+    <string name="hint_micr">MICR code</string>
     <string name="hint_holder">A/C holder name</string>
     <string name="hint_occ">Occupation</string>
     <string name="hint_addr">Full communication address</string>
@@ -106,4 +108,14 @@
     <string name="btn_side_by_side">Side by side</string>
     <string name="btn_stack">Stack</string>
     <string name="arrange_reset">Reset</string>
+
+    <string name="update_dialog_subtitle">Naya version available hai</string>
+    <string name="update_whats_new">What\'s new</string>
+    <string name="update_installed_label">Installed</string>
+    <string name="update_latest_label">Latest</string>
+    <string name="update_no_notes">Naye version me bug fixes aur improvements hain.</string>
+    <string name="update_progress_subtitle">Mtools %1$s · download ho raha hai</string>
+    <string name="update_progress_waiting">Download shuru ho raha hai…</string>
+    <string name="update_close">Band karein</string>
+    <string name="replace_subtitle">Naya image kahan se lein?</string>
 </resources>

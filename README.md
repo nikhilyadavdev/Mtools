@@ -12,11 +12,15 @@ sakti hai; saare tests/builds/releases GitHub Actions me hote hain.
 
 - **Tools grid**: 2-column cards, `ToolRegistry` se banti hai (har tool ka icon, title, subtitle);
   app icon/launcher aur Home header me 2×2 tools-grid multi-tool logo
-- Har card par tap karke tool khulta hai; gradient app bar, installed version badge, footer
+- Har card par tap karke tool khulta hai; rounded gradient app bar, installed version badge, footer
+- **Modern UI**: blue/slate design system, rounded cards, filled inputs, readable Roboto
+  typography aur consistent buttons (blue Download, soft-blue Share, red Remove)
 - **Auto-update**: launch par GitHub Releases API se latest release check hota hai; agar naya
-  version hai to dialog → APK in-app download → Android installer. Agar "install unknown apps"
-  permission band ho to Settings khulta hai aur wapas aane par install automatically continue
-  hota hai. Offline ya error par chupchap skip; "Baad me" se prompt band
+  version hai to custom update dialog (version chips + cleaned release notes) → APK in-app
+  download custom progress bar ke saath → Android installer. Agar "install unknown apps"
+  permission band ho to modern permission dialog se Settings khulta hai aur wapas aane par install
+  automatically continue hota hai. Offline ya error par modern message dialog ya chupchap skip;
+  "Baad me" se prompt band
 
 ### Tool 1 — Passbook Maker
 
@@ -40,7 +44,8 @@ sakti hai; saare tests/builds/releases GitHub Actions me hote hain.
 ### Tool 2 — Image to A4 PDF
 
 - 2 image slots (**Image 1 · Front**, **Image 2 · Back**): gallery picker ya camera, thumbnail,
-  **Crop / Replace / Remove**; slot 1 ya slot 2 akela bhi chalega
+  **Crop / Replace / Remove**; slot 1 ya slot 2 akela bhi chalega; Replace par custom
+  Gallery / Camera chooser dialog
 - **Crop** screen: dark scrim, white crop box with rule-of-thirds grid, drag inside to move,
   4 corner handles se aspect-preserving resize, **Rotate** 90° clockwise, **Reset**, **Done**
 - **Arrange on A4** screen: A4 page canvas; image ko drag karke move karein ya corner handle se
@@ -125,7 +130,7 @@ Saare builds, tests aur releases **GitHub Actions** me hote hain — phone par k
   1. JDK 17 + Android platform 34/build-tools 34.0.0 set up karta hai
   2. `scripts/run-tests.sh` chalata hai
   3. `scripts/build-apk.sh` se signed APK banata hai
-  4. GitHub Release `<tag>` (jaise `v2.1.2`) par `Mtools-<version>.apk` asset publish karta hai
+  4. GitHub Release `<tag>` (jaise `v2.2.0`) par `Mtools-<version>.apk` asset publish karta hai
   5. APK ko workflow artifact `Mtools-<version>-apk` ke roop me bhi upload karta hai
 - Release asset hi in-app updater ka source hai:
   `https://github.com/nikhilyadavdev/Mtools/releases/latest`
@@ -135,9 +140,9 @@ Saare builds, tests aur releases **GitHub Actions** me hote hain — phone par k
 1. `version.properties` me `VERSION_NAME` aur `VERSION_CODE` badhao (aur chaho to
    `release-notes.md` update karo; wahi release notes aur in-app dialog me dikhte hain).
 2. Commit karke `main` par push karo — Actions tests + build karke naya Release publish kar dega.
-3. v2.1.1+ installed users ko Home launch par update dialog milega; APK download aur install
-   in-app ho jayega. (v2.0 me updater nahi tha, isliye v2.1.1 par pehli baar manual release
-   asset/APK install karna hoga.)
+3. v2.1.1+ installed users (including v2.1.2) ko Home launch par naya custom update dialog
+   milega; APK download aur install in-app ho jayega. (v2.0 me updater nahi tha, isliye v2.0
+   users ko ek baar release asset/APK manually install karna hoga.)
 
 **Bina Gradle ke manual command (agar kabhi local machine par chahiye):**
 
@@ -145,7 +150,7 @@ Saare builds, tests aur releases **GitHub Actions** me hote hain — phone par k
 # chahiye: JDK 17+, aapt2, zipalign, apksigner, python3
 ANDROID_JAR=/path/to/android-34/android.jar \
 ./scripts/build-apk.sh
-# -> dist/Mtools-2.1.2.apk
+# -> dist/Mtools-2.2.0.apk
 ```
 
 - `android.jar`: Android SDK platform 34
@@ -158,7 +163,7 @@ ANDROID_JAR=/path/to/android-34/android.jar \
 
 ```bash
 bash scripts/run-tests.sh
-# -> All tests passed (23 tests)
+# -> All tests passed (27 tests)
 ```
 
 ## Notes
@@ -172,4 +177,5 @@ bash scripts/run-tests.sh
   install par update ho sake; app ka visible naam **Mtools** hai.
 - v2.0 me Tool 1 (Passbook Maker) open hote hi crash hota tha (`tab_details` / `tab_preview`
   `LinearLayout` ko `TextView` me cast karne se); v2.1.1 me labels alag bind hote hain aur
-  crash fix hai. v2.1.2 me bank-logo toggle aur naya multi-tool icon add hua.
+  crash fix hai. v2.1.2 me bank-logo toggle aur naya multi-tool icon add hua. v2.2.0 me
+  poora UI modern refresh aur custom update dialogs add hue.

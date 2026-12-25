@@ -9,6 +9,7 @@ import com.nikhilyadav.passbookmaker.idpdf.SlotSession;
 import com.nikhilyadav.passbookmaker.passbook.PassbookFormModel;
 import com.nikhilyadav.passbookmaker.passbook.PassbookLayout;
 import com.nikhilyadav.passbookmaker.passbook.PassbookLayoutEngine;
+import com.nikhilyadav.passbookmaker.update.UpdateNotes;
 import com.nikhilyadav.passbookmaker.update.UpdateRelease;
 import com.nikhilyadav.passbookmaker.update.VersionCompare;
 import com.nikhilyadav.passbookmaker.util.FileNames;
@@ -398,6 +399,48 @@ public final class AllTests {
                 assertFalse(VersionCompare.isNewer("2..1", "2.0"), "empty segment");
                 assertFalse(VersionCompare.isNewer("2.1", null), "null current");
                 assertFalse(VersionCompare.isNewer("2.1", ""), "blank current");
+            }
+        });
+
+
+        test("update notes: markdown is cleaned into readable bullets", new Body() {
+            public void run() {
+                String raw = "## Mtools 2.2.0\n\n"
+                        + "- New: **Modern UI** aur `strings` clean\n"
+                        + "* Fix: **buttons** colors\n"
+                        + "---\n"
+                        + "Plain __note__ line\n";
+                assertEq("• New: Modern UI aur strings clean\n"
+                        + "• Fix: buttons colors\n"
+                        + "Plain note line", UpdateNotes.format(raw, 500), "cleaned notes");
+            }
+        });
+
+        test("update notes: only the first release section is shown", new Body() {
+            public void run() {
+                String raw = "## Mtools 2.2.0\n- New: **UI**\n## Mtools 2.1.2\n- Old: logo\n";
+                assertEq("• New: UI", UpdateNotes.format(raw, 500), "first section only");
+            }
+        });
+
+        test("update notes: null, blank or headings-only input returns empty", new Body() {
+            public void run() {
+                assertEq("", UpdateNotes.format(null, 300), "null");
+                assertEq("", UpdateNotes.format("   \n\n  ", 300), "blank");
+                assertEq("", UpdateNotes.format("## Mtools 2.2.0\n---\n## Notes", 300), "headings only");
+                assertEq("", UpdateNotes.format("- **  **", 300), "empty bullet");
+            }
+        });
+
+        test("update notes: long notes are truncated with ellipsis", new Body() {
+            public void run() {
+                String raw = "- " + repeat("a", 50);
+                String out = UpdateNotes.format(raw, 20);
+                assertEq(20, out.length(), "length");
+                assertTrue(out.endsWith("…"), "ellipsis");
+                assertTrue(out.startsWith("• aaaa"), "prefix kept");
+                assertEq("…", UpdateNotes.format("hello", 1), "single char limit");
+                assertEq(52, UpdateNotes.format(raw, 0).length(), "zero means unlimited");
             }
         });
 

@@ -1,8 +1,7 @@
 package com.nikhilyadav.passbookmaker.idpdf;
 
-import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.ClipData;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -17,6 +16,7 @@ import com.nikhilyadav.passbookmaker.BaseToolActivity;
 import com.nikhilyadav.passbookmaker.PdfProvider;
 import com.nikhilyadav.passbookmaker.R;
 import com.nikhilyadav.passbookmaker.util.PdfStore;
+import com.nikhilyadav.passbookmaker.util.UiDialogs;
 
 import java.io.File;
 
@@ -189,23 +189,28 @@ public class IdPdfActivity extends BaseToolActivity {
     }
 
     private void showReplaceDialog(final int slot) {
-        CharSequence[] options = new CharSequence[]{
-                getString(R.string.btn_gallery),
-                getString(R.string.btn_camera)
-        };
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.replace_title)
-                .setItems(options, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        if (which == 0) {
-                            launchGallery(slot);
-                        } else {
-                            launchCamera(slot);
-                        }
-                    }
-                })
-                .show();
+        final Dialog dialog = UiDialogs.createCard(this, R.layout.dialog_replace_image);
+        dialog.findViewById(R.id.btn_replace_gallery).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dialog.dismiss();
+                launchGallery(slot);
+            }
+        });
+        dialog.findViewById(R.id.btn_replace_camera).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dialog.dismiss();
+                launchCamera(slot);
+            }
+        });
+        dialog.findViewById(R.id.btn_replace_cancel).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dialog.dismiss();
+            }
+        });
+        UiDialogs.showCentered(this, dialog);
     }
 
     private void launchGallery(int slot) {

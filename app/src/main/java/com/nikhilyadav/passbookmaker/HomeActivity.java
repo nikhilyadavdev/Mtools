@@ -61,6 +61,12 @@ public class HomeActivity extends Activity {
         UpdateManager.onResume(this);
     }
 
+    @Override
+    protected void onDestroy() {
+        UpdateManager.onDestroy(this);
+        super.onDestroy();
+    }
+
     private String installedVersion() {
         try {
             String name = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;

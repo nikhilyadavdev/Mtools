@@ -8,5 +8,130 @@
         <item name="android:navigationBarColor">@color/surface</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowBackground">@color/bg</item>
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
+
+    <!-- Base style so dotted TextAppearance.Mtools.* children resolve a parent. -->
+    <style name="TextAppearance.Mtools" parent="" />
+
+    <style name="TextAppearance.Mtools.Display" parent="@style/TextAppearance.Mtools">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="TextAppearance.Mtools.Title" parent="@style/TextAppearance.Mtools">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">19sp</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="TextAppearance.Mtools.Subtitle" parent="@style/TextAppearance.Mtools">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/muted</item>
+        <item name="android:lineSpacingExtra">2dp</item>
+    </style>
+
+    <style name="TextAppearance.Mtools.SectionLabel" parent="@style/TextAppearance.Mtools">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/muted</item>
+        <item name="android:letterSpacing">0.08</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="TextAppearance.Mtools.FieldLabel" parent="@style/TextAppearance.Mtools">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">@color/muted</item>
+        <item name="android:letterSpacing">0.05</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="TextAppearance.Mtools.Body" parent="@style/TextAppearance.Mtools">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textSize">12.5sp</item>
+        <item name="android:textColor">@color/muted</item>
+        <item name="android:lineSpacingExtra">2dp</item>
+    </style>
+
+    <style name="TextAppearance.Mtools.StatLabel" parent="@style/TextAppearance.Mtools">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">10sp</item>
+        <item name="android:textColor">@color/muted</item>
+        <item name="android:letterSpacing">0.05</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="TextAppearance.Mtools.StatValue" parent="@style/TextAppearance.Mtools">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">19sp</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="Widget.Mtools.Button" parent="">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:letterSpacing">0.01</item>
+        <item name="android:gravity">center</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:drawablePadding">8dp</item>
+    </style>
+
+    <style name="Widget.Mtools.Button.Primary" parent="@style/Widget.Mtools.Button">
+        <item name="android:background">@drawable/bg_btn_primary</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:drawableTint">@color/white</item>
+        <item name="android:elevation">2dp</item>
+    </style>
+
+    <style name="Widget.Mtools.Button.Tonal" parent="@style/Widget.Mtools.Button">
+        <item name="android:background">@drawable/bg_btn_tonal</item>
+        <item name="android:textColor">@color/primary_dark</item>
+        <item name="android:drawableTint">@color/primary</item>
+    </style>
+
+    <style name="Widget.Mtools.Button.Soft" parent="@style/Widget.Mtools.Button">
+        <item name="android:background">@drawable/bg_btn_soft</item>
+        <item name="android:textColor">@color/primary_dark</item>
+        <item name="android:drawableTint">@color/primary</item>
+    </style>
+
+    <style name="Widget.Mtools.Button.Ghost" parent="@style/Widget.Mtools.Button">
+        <item name="android:background">@drawable/bg_btn_ghost</item>
+        <item name="android:textColor">@color/primary</item>
+        <item name="android:drawableTint">@color/primary</item>
+    </style>
+
+    <style name="Widget.Mtools.Button.Danger" parent="@style/Widget.Mtools.Button">
+        <item name="android:background">@drawable/bg_btn_ghost_danger</item>
+        <item name="android:textColor">@color/red</item>
+        <item name="android:drawableTint">@color/red</item>
+    </style>
+
+    <style name="Widget.Mtools.Button.Chip" parent="@style/Widget.Mtools.Button">
+        <item name="android:background">@drawable/bg_action_pill</item>
+        <item name="android:textColor">@color/primary</item>
+        <item name="android:drawableTint">@color/primary</item>
+        <item name="android:textSize">12.5sp</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:drawablePadding">5dp</item>
     </style>
 </resources>

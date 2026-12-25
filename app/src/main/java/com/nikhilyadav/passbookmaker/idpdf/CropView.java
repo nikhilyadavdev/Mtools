@@ -172,7 +172,7 @@ public class CropView extends View {
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
-        canvas.drawColor(0xFF10141C);
+        canvas.drawColor(0xFF0B1220);
         if (bitmap == null || bitmap.isRecycled()) return;
         updateImageRect();
         if (dispW <= 0f || dispH <= 0f) return;

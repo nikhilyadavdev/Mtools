@@ -19,17 +19,19 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingStart="16dp"
-            android:paddingTop="14dp"
+            android:paddingTop="16dp"
             android:paddingEnd="16dp"
-            android:paddingBottom="16dp">
+            android:paddingBottom="18dp">
 
-            <!-- ============ Image 1 slot ============ -->
+            <!-- Image 1 slot -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+
                 android:background="@drawable/bg_image_slot"
+                android:elevation="1dp"
                 android:orientation="vertical"
-                android:padding="14dp">
+                android:padding="16dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -41,32 +43,41 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:fontFamily="sans-serif"
                         android:includeFontPadding="false"
                         android:text="@string/slot1_title"
                         android:textColor="@color/text"
-                        android:textSize="14sp"
+                        android:textSize="15sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/slot1_status"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:background="@drawable/bg_size_pill"
+                        android:fontFamily="sans-serif"
                         android:includeFontPadding="false"
+                        android:paddingStart="10dp"
+                        android:paddingTop="5dp"
+                        android:paddingEnd="10dp"
+                        android:paddingBottom="5dp"
                         android:text="@string/slot_empty_status"
-                        android:textColor="@color/muted"
-                        android:textSize="11.5sp" />
+                        android:textColor="@color/primary"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
                 </LinearLayout>
 
                 <FrameLayout
                     android:layout_width="match_parent"
-                    android:layout_height="140dp"
-                    android:layout_marginTop="10dp">
+                    android:layout_height="150dp"
+                    android:layout_marginTop="12dp">
 
                     <ImageView
                         android:id="@+id/slot1_thumb"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:background="#EEF2F7"
+                        android:background="@drawable/bg_thumb"
+                        android:clipToOutline="true"
                         android:contentDescription="@null"
                         android:scaleType="centerCrop"
                         android:visibility="gone" />
@@ -80,116 +91,100 @@
                         android:orientation="vertical"
                         android:padding="12dp">
 
-                        <ImageView
-                            android:layout_width="26dp"
-                            android:layout_height="26dp"
-                            android:contentDescription="@null"
-                            android:src="@drawable/ic_add"
-                            android:tint="#7B8DA3" />
+                        <FrameLayout
+                            android:layout_width="42dp"
+                            android:layout_height="42dp"
+                            android:background="@drawable/bg_dialog_icon_soft">
+
+                            <ImageView
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
+                                android:layout_gravity="center"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_add"
+                                android:tint="@color/primary" />
+                        </FrameLayout>
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
+                            android:layout_marginTop="8dp"
+                            android:fontFamily="sans-serif"
                             android:gravity="center"
                             android:text="@string/slot_empty_hint"
-                            android:textColor="#7B8DA3"
-                            android:textSize="12sp" />
+                            android:textColor="@color/muted"
+                            android:textSize="12.5sp" />
                     </LinearLayout>
                 </FrameLayout>
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="12dp"
                     android:orientation="horizontal">
 
                     <TextView
                         android:id="@+id/btn_slot1_gallery"
+                        style="@style/Widget.Mtools.Button.Tonal"
                         android:layout_width="0dp"
-                        android:layout_height="38dp"
+                        android:layout_height="42dp"
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_btn_ghost"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center"
                         android:text="@string/btn_gallery"
-                        android:textColor="@color/primary"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
+                        android:textSize="12.5sp" />
 
                     <TextView
                         android:id="@+id/btn_slot1_camera"
+                        style="@style/Widget.Mtools.Button.Ghost"
                         android:layout_width="0dp"
-                        android:layout_height="38dp"
+                        android:layout_height="42dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_btn_ghost"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center"
                         android:text="@string/btn_camera"
-                        android:textColor="@color/primary"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
+                        android:textSize="12.5sp" />
 
                     <TextView
                         android:id="@+id/btn_slot1_crop"
+                        style="@style/Widget.Mtools.Button.Tonal"
                         android:layout_width="0dp"
-                        android:layout_height="38dp"
+                        android:layout_height="42dp"
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_btn_ghost"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center"
                         android:text="@string/btn_crop"
-                        android:textColor="@color/primary"
-                        android:textSize="12sp"
-                        android:textStyle="bold"
+                        android:textSize="12.5sp"
                         android:visibility="gone" />
 
                     <TextView
                         android:id="@+id/btn_slot1_replace"
+                        style="@style/Widget.Mtools.Button.Ghost"
                         android:layout_width="0dp"
-                        android:layout_height="38dp"
+                        android:layout_height="42dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_btn_ghost"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center"
                         android:text="@string/btn_replace"
-                        android:textColor="@color/primary"
-                        android:textSize="12sp"
-                        android:textStyle="bold"
+                        android:textSize="12.5sp"
                         android:visibility="gone" />
 
                     <TextView
                         android:id="@+id/btn_slot1_remove"
+                        style="@style/Widget.Mtools.Button.Danger"
                         android:layout_width="0dp"
-                        android:layout_height="38dp"
+                        android:layout_height="42dp"
                         android:layout_marginStart="6dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_btn_ghost_danger"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center"
                         android:text="@string/btn_remove"
-                        android:textColor="@color/red"
-                        android:textSize="12sp"
-                        android:textStyle="bold"
+                        android:textSize="12.5sp"
                         android:visibility="gone" />
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- ============ Image 2 slot ============ -->
+            <!-- Image 2 slot -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="14dp"
                 android:background="@drawable/bg_image_slot"
+                android:elevation="1dp"
                 android:orientation="vertical"
-                android:padding="14dp">
+                android:padding="16dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -201,32 +196,41 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:fontFamily="sans-serif"
                         android:includeFontPadding="false"
                         android:text="@string/slot2_title"
                         android:textColor="@color/text"
-                        android:textSize="14sp"
+                        android:textSize="15sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/slot2_status"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:background="@drawable/bg_size_pill"
+                        android:fontFamily="sans-serif"
                         android:includeFontPadding="false"
+                        android:paddingStart="10dp"
+                        android:paddingTop="5dp"
+                        android:paddingEnd="10dp"
+                        android:paddingBottom="5dp"
                         android:text="@string/slot_empty_status"
-                        android:textColor="@color/muted"
-                        android:textSize="11.5sp" />
+                        android:textColor="@color/primary"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
                 </LinearLayout>
 
                 <FrameLayout
                     android:layout_width="match_parent"
-                    android:layout_height="140dp"
-                    android:layout_marginTop="10dp">
+                    android:layout_height="150dp"
+                    android:layout_marginTop="12dp">
 
                     <ImageView
                         android:id="@+id/slot2_thumb"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:background="#EEF2F7"
+                        android:background="@drawable/bg_thumb"
+                        android:clipToOutline="true"
                         android:contentDescription="@null"
                         android:scaleType="centerCrop"
                         android:visibility="gone" />
@@ -240,118 +244,102 @@
                         android:orientation="vertical"
                         android:padding="12dp">
 
-                        <ImageView
-                            android:layout_width="26dp"
-                            android:layout_height="26dp"
-                            android:contentDescription="@null"
-                            android:src="@drawable/ic_add"
-                            android:tint="#7B8DA3" />
+                        <FrameLayout
+                            android:layout_width="42dp"
+                            android:layout_height="42dp"
+                            android:background="@drawable/bg_dialog_icon_soft">
+
+                            <ImageView
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
+                                android:layout_gravity="center"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_add"
+                                android:tint="@color/primary" />
+                        </FrameLayout>
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
+                            android:layout_marginTop="8dp"
+                            android:fontFamily="sans-serif"
                             android:gravity="center"
                             android:text="@string/slot_empty_hint"
-                            android:textColor="#7B8DA3"
-                            android:textSize="12sp" />
+                            android:textColor="@color/muted"
+                            android:textSize="12.5sp" />
                     </LinearLayout>
                 </FrameLayout>
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="12dp"
                     android:orientation="horizontal">
 
                     <TextView
                         android:id="@+id/btn_slot2_gallery"
+                        style="@style/Widget.Mtools.Button.Tonal"
                         android:layout_width="0dp"
-                        android:layout_height="38dp"
+                        android:layout_height="42dp"
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_btn_ghost"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center"
                         android:text="@string/btn_gallery"
-                        android:textColor="@color/primary"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
+                        android:textSize="12.5sp" />
 
                     <TextView
                         android:id="@+id/btn_slot2_camera"
+                        style="@style/Widget.Mtools.Button.Ghost"
                         android:layout_width="0dp"
-                        android:layout_height="38dp"
+                        android:layout_height="42dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_btn_ghost"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center"
                         android:text="@string/btn_camera"
-                        android:textColor="@color/primary"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
+                        android:textSize="12.5sp" />
 
                     <TextView
                         android:id="@+id/btn_slot2_crop"
+                        style="@style/Widget.Mtools.Button.Tonal"
                         android:layout_width="0dp"
-                        android:layout_height="38dp"
+                        android:layout_height="42dp"
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_btn_ghost"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center"
                         android:text="@string/btn_crop"
-                        android:textColor="@color/primary"
-                        android:textSize="12sp"
-                        android:textStyle="bold"
+                        android:textSize="12.5sp"
                         android:visibility="gone" />
 
                     <TextView
                         android:id="@+id/btn_slot2_replace"
+                        style="@style/Widget.Mtools.Button.Ghost"
                         android:layout_width="0dp"
-                        android:layout_height="38dp"
+                        android:layout_height="42dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_btn_ghost"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center"
                         android:text="@string/btn_replace"
-                        android:textColor="@color/primary"
-                        android:textSize="12sp"
-                        android:textStyle="bold"
+                        android:textSize="12.5sp"
                         android:visibility="gone" />
 
                     <TextView
                         android:id="@+id/btn_slot2_remove"
+                        style="@style/Widget.Mtools.Button.Danger"
                         android:layout_width="0dp"
-                        android:layout_height="38dp"
+                        android:layout_height="42dp"
                         android:layout_marginStart="6dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_btn_ghost_danger"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center"
                         android:text="@string/btn_remove"
-                        android:textColor="@color/red"
-                        android:textSize="12sp"
-                        android:textStyle="bold"
+                        android:textSize="12.5sp"
                         android:visibility="gone" />
                 </LinearLayout>
             </LinearLayout>
 
+
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="2dp"
-                android:layout_marginTop="10dp"
-                android:layout_marginEnd="2dp"
+                android:layout_marginStart="4dp"
+                android:layout_marginTop="14dp"
+                android:layout_marginEnd="4dp"
                 android:lineSpacingExtra="2dp"
                 android:text="@string/idpdf_hint"
                 android:textColor="@color/muted"
-                android:textSize="11.5sp" />
+                android:textSize="12.5sp" />
         </LinearLayout>
     </ScrollView>
 
@@ -359,26 +347,21 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/surface"
-        android:elevation="6dp"
+        android:elevation="8dp"
         android:orientation="vertical"
-        android:paddingStart="12dp"
-        android:paddingTop="9dp"
-        android:paddingEnd="12dp"
-        android:paddingBottom="9dp">
+        android:paddingStart="14dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="14dp"
+        android:paddingBottom="12dp">
 
         <TextView
             android:id="@+id/btn_arrange"
+            style="@style/Widget.Mtools.Button.Primary"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
+            android:layout_height="52dp"
             android:alpha="0.45"
-            android:background="@drawable/bg_btn_primary"
-            android:clickable="true"
             android:enabled="false"
-            android:focusable="true"
-            android:gravity="center"
             android:text="@string/btn_arrange"
-            android:textColor="@color/white"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+            android:textSize="14.5sp" />
     </LinearLayout>
 </LinearLayout>

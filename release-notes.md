@@ -1,3 +1,9 @@
+## Mtools 2.2.0
+
+- **Modern UI**: Home, Passbook, A4 PDF, Crop/Arrange — naya blue/slate design aur clean buttons.
+- **Naya update dialog**: version chips, saaf release notes, custom progress bar aur permission dialogs.
+- **Image replace picker** aur error/permission dialogs bhi naye design me.
+
 ## Mtools 2.1.2
 
 - New: Passbook Maker me **Bank logo (watermark)** ON/OFF toggle — default OFF. ON karne par live preview aur Download/Share PDF dono me Baroda U.P. Bank logo dikhega, aur choice app restart ke baad bhi yaad rehti hai.

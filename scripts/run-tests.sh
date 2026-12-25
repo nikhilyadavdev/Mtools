@@ -16,5 +16,6 @@ javac -source 8 -target 8 -Xlint:-options -encoding UTF-8 -d "$OUT" \
   "$ROOT/app/src/main/java/com/nikhilyadav/passbookmaker/idpdf/SlotSession.java" \
   "$ROOT/app/src/main/java/com/nikhilyadav/passbookmaker/update/VersionCompare.java" \
   "$ROOT/app/src/main/java/com/nikhilyadav/passbookmaker/update/UpdateRelease.java" \
+  "$ROOT/app/src/main/java/com/nikhilyadav/passbookmaker/update/UpdateNotes.java" \
   "$ROOT/tests/java/com/nikhilyadav/passbookmaker/AllTests.java"
 java -cp "$OUT" com.nikhilyadav.passbookmaker.AllTests

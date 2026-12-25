@@ -24,9 +24,9 @@ public class ArrangeView extends View {
     private static final int MODE_MOVE = 1;
     private static final int MODE_RESIZE = 2;
 
-    private static final int COLOR_BLUE = 0xFF1565C0;
-    private static final int COLOR_CHIP_BG = 0xFF0D47A1;
-    private static final int COLOR_BG = 0xFFE9EFF7;
+    private static final int COLOR_BLUE = 0xFF2563EB;
+    private static final int COLOR_CHIP_BG = 0xFF1D4ED8;
+    private static final int COLOR_BG = 0xFFF4F7FB;
 
     private List<PlacedImage> items;
     private List<Bitmap> bitmaps;
@@ -73,7 +73,7 @@ public class ArrangeView extends View {
         bgPaint.setColor(COLOR_BG);
         bgPaint.setStyle(Paint.Style.FILL);
 
-        shadowPaint.setColor(0x2A17212E);
+        shadowPaint.setColor(0x2417212E);
         shadowPaint.setStyle(Paint.Style.FILL);
 
         pagePaint.setColor(0xFFFFFFFF);

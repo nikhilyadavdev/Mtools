@@ -1,19 +1,22 @@
 package com.nikhilyadav.passbookmaker.update;
 
 import android.app.Activity;
-import android.app.AlertDialog;
-import android.app.ProgressDialog;
+import android.app.Dialog;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
-import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
+import android.view.View;
+import android.widget.ImageView;
+import android.widget.ProgressBar;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import com.nikhilyadav.passbookmaker.PdfProvider;
 import com.nikhilyadav.passbookmaker.R;
+import com.nikhilyadav.passbookmaker.util.UiDialogs;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -24,12 +27,14 @@ import java.net.URL;
 /**
  * Checks GitHub Releases on Home launch, downloads a newer APK into app cache
  * and opens Android's package installer through PdfProvider's read-only update URI.
+ * All prompts use custom framework dialogs from {@link UiDialogs}.
  */
 public final class UpdateManager {
     private static final String APK_NAME = "Mtools-update.apk";
     private static volatile boolean checking = false;
     private static File pendingApk;
     private static UpdateRelease pendingRelease;
+    private static Dialog activeDialog;
 
     private UpdateManager() {
     }
@@ -46,7 +51,13 @@ public final class UpdateManager {
         }
         pendingApk = null;
         pendingRelease = null;
+        dismissActiveDialog();
         install(activity, apk, release);
+    }
+
+    /** Dismisses any update dialog when its host activity goes away. */
+    public static void onDestroy(Activity activity) {
+        dismissActiveDialog();
     }
 
     public static void checkOnLaunch(final Activity activity) {
@@ -90,49 +101,84 @@ public final class UpdateManager {
         }
     }
 
+    private static String versionLabel(String version) {
+        String v = version == null ? "" : version.trim();
+        if (v.isEmpty()) return "v—";
+        return v.startsWith("v") || v.startsWith("V") ? "v" + v.substring(1) : "v" + v;
+    }
+
     private static void showUpdateDialog(final Activity activity, final UpdateRelease release,
                                          String current) {
-        String message = activity.getString(R.string.update_message, release.version(), current);
-        String notes = release.notes().trim();
-        if (!notes.isEmpty()) {
-            if (notes.length() > 360) notes = notes.substring(0, 360) + "…";
-            message = message + "\n\n" + notes;
+        if (activity.isFinishing() || activity.isDestroyed()) return;
+        final Dialog dialog = UiDialogs.createCard(activity, R.layout.dialog_update);
+        TextView installed = dialog.findViewById(R.id.update_installed_version);
+        TextView latest = dialog.findViewById(R.id.update_latest_version);
+        TextView notes = dialog.findViewById(R.id.update_notes);
+        installed.setText(versionLabel(current));
+        latest.setText(versionLabel(release.version()));
+
+        String cleanNotes = UpdateNotes.format(release.notes(), 420);
+        notes.setText(cleanNotes.isEmpty()
+                ? activity.getString(R.string.update_no_notes) : cleanNotes);
+
+        dialog.findViewById(R.id.btn_update_now).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dismissActiveDialog();
+                startDownload(activity, release);
+            }
+        });
+        dialog.findViewById(R.id.btn_update_later).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dismissActiveDialog();
+            }
+        });
+        showDialog(activity, dialog);
+    }
+
+    private static final class ProgressUi {
+        final Dialog dialog;
+        final ProgressBar bar;
+        final TextView percent;
+        final TextView status;
+
+        ProgressUi(Dialog dialog, ProgressBar bar, TextView percent, TextView status) {
+            this.dialog = dialog;
+            this.bar = bar;
+            this.percent = percent;
+            this.status = status;
         }
-        new AlertDialog.Builder(activity)
-                .setTitle(R.string.update_title)
-                .setMessage(message)
-                .setPositiveButton(R.string.update_now, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        startDownload(activity, release);
-                    }
-                })
-                .setNegativeButton(R.string.update_later, null)
-                .show();
     }
 
     private static void startDownload(final Activity activity, final UpdateRelease release) {
         if (activity.isFinishing() || activity.isDestroyed()) return;
-        final ProgressDialog progress = new ProgressDialog(activity);
-        progress.setTitle(R.string.update_downloading_title);
-        progress.setMessage(activity.getString(R.string.update_downloading_message));
-        progress.setProgressStyle(ProgressDialog.STYLE_HORIZONTAL);
-        progress.setIndeterminate(true);
+        final Dialog progress = UiDialogs.createCard(activity, R.layout.dialog_update_progress);
         progress.setCancelable(false);
-        progress.show();
+        progress.setCanceledOnTouchOutside(false);
+        TextView subtitle = progress.findViewById(R.id.update_progress_subtitle);
+        ProgressBar bar = progress.findViewById(R.id.update_progress_bar);
+        TextView percent = progress.findViewById(R.id.update_progress_percent);
+        TextView status = progress.findViewById(R.id.update_progress_status);
+        subtitle.setText(activity.getString(R.string.update_progress_subtitle, release.version()));
+        bar.setIndeterminate(true);
+        percent.setText("…");
+        status.setText(R.string.update_progress_waiting);
+        final ProgressUi ui = new ProgressUi(progress, bar, percent, status);
+        showDialog(activity, progress);
 
         Thread worker = new Thread(new Runnable() {
             @Override
             public void run() {
                 final File file;
                 try {
-                    file = download(activity, release, progress);
+                    file = download(activity, release, ui);
                 } catch (Exception e) {
                     final Exception error = e;
                     safeRunOnUi(activity, new Runnable() {
                         @Override
                         public void run() {
-                            dismissQuietly(progress);
+                            dismissActiveDialog();
                             showDownloadFailed(activity, release, error);
                         }
                     });
@@ -141,7 +187,7 @@ public final class UpdateManager {
                 safeRunOnUi(activity, new Runnable() {
                     @Override
                     public void run() {
-                        dismissQuietly(progress);
+                        dismissActiveDialog();
                         if (file != null) install(activity, file, release);
                     }
                 });
@@ -152,7 +198,7 @@ public final class UpdateManager {
     }
 
     private static File download(final Activity activity, UpdateRelease release,
-                                 final ProgressDialog progress) throws Exception {
+                                 final ProgressUi ui) throws Exception {
         String urlText = release.apkUrl().trim();
         if (urlText.isEmpty()) throw new Exception("No APK asset");
         File dir = new File(activity.getCacheDir(), "update");
@@ -191,12 +237,7 @@ public final class UpdateManager {
                         safeRunOnUi(activity, new Runnable() {
                             @Override
                             public void run() {
-                                try {
-                                    progress.setIndeterminate(false);
-                                    progress.setMax(100);
-                                    progress.setProgress(pct);
-                                } catch (Exception ignored) {
-                                }
+                                if (ui.dialog == activeDialog) updateProgress(ui, pct);
                             }
                         });
                     }
@@ -232,6 +273,14 @@ public final class UpdateManager {
         }
     }
 
+    private static void updateProgress(ProgressUi ui, int pct) {
+        ui.bar.setIndeterminate(false);
+        ui.bar.setMax(100);
+        ui.bar.setProgress(pct);
+        ui.percent.setText(pct + "%");
+        ui.status.setText(R.string.update_downloading_message);
+    }
+
     private static void validateApk(Activity activity, File apk) throws Exception {
         if (apk == null || !apk.exists() || apk.length() < 1024L) {
             throw new Exception("Invalid APK file");
@@ -248,37 +297,7 @@ public final class UpdateManager {
                 && !activity.getPackageManager().canRequestPackageInstalls()) {
             pendingApk = apk;
             pendingRelease = release;
-            new AlertDialog.Builder(activity)
-                    .setTitle(R.string.update_allow_title)
-                    .setMessage(R.string.update_allow_message)
-                    .setPositiveButton(R.string.update_open_settings,
-                            new DialogInterface.OnClickListener() {
-                                @Override
-                                public void onClick(DialogInterface dialog, int which) {
-                                    try {
-                                        activity.startActivity(new Intent(
-                                                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                                                Uri.parse("package:" + activity.getPackageName())));
-                                    } catch (Exception e) {
-                                        clearPendingInstall();
-                                        showDownloadFailed(activity, release, e);
-                                    }
-                                }
-                            })
-                    .setNegativeButton(R.string.update_later,
-                            new DialogInterface.OnClickListener() {
-                                @Override
-                                public void onClick(DialogInterface dialog, int which) {
-                                    clearPendingInstall();
-                                }
-                            })
-                    .setOnCancelListener(new DialogInterface.OnCancelListener() {
-                        @Override
-                        public void onCancel(DialogInterface dialog) {
-                            clearPendingInstall();
-                        }
-                    })
-                    .show();
+            showInstallPermissionDialog(activity, release);
             return;
         }
         clearPendingInstall();
@@ -298,6 +317,40 @@ public final class UpdateManager {
         }
     }
 
+    private static void showInstallPermissionDialog(final Activity activity,
+                                                    final UpdateRelease release) {
+        showMessageDialog(activity,
+                R.drawable.ic_info, R.drawable.bg_dialog_icon_soft, R.color.primary,
+                activity.getString(R.string.update_allow_title),
+                activity.getString(R.string.update_allow_message),
+                activity.getString(R.string.update_open_settings), new Runnable() {
+                    @Override
+                    public void run() {
+                        dismissActiveDialog();
+                        try {
+                            activity.startActivity(new Intent(
+                                    Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                    Uri.parse("package:" + activity.getPackageName())));
+                        } catch (Exception e) {
+                            clearPendingInstall();
+                            showDownloadFailed(activity, release, e);
+                        }
+                    }
+                },
+                activity.getString(R.string.update_later), new Runnable() {
+                    @Override
+                    public void run() {
+                        clearPendingInstall();
+                    }
+                },
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        clearPendingInstall();
+                    }
+                });
+    }
+
     private static void clearPendingInstall() {
         pendingApk = null;
         pendingRelease = null;
@@ -307,21 +360,72 @@ public final class UpdateManager {
                                            Exception error) {
         if (activity.isFinishing() || activity.isDestroyed()) return;
         String message = activity.getString(R.string.update_failed_message);
-        if (error != null && error.getMessage() != null) {
-            message = message + " (" + error.getMessage() + ")";
+        if (error != null && error.getMessage() != null && !error.getMessage().trim().isEmpty()) {
+            message = message + " (" + error.getMessage().trim() + ")";
         }
-        new AlertDialog.Builder(activity)
-                .setTitle(R.string.update_failed_title)
-                .setMessage(message)
-                .setPositiveButton(R.string.update_open_browser,
-                        new DialogInterface.OnClickListener() {
-                            @Override
-                            public void onClick(DialogInterface dialog, int which) {
-                                openReleasePage(activity, release);
-                            }
-                        })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+        showMessageDialog(activity,
+                R.drawable.ic_info, R.drawable.bg_dialog_icon_warn, R.color.orange,
+                activity.getString(R.string.update_failed_title),
+                message,
+                activity.getString(R.string.update_open_browser), new Runnable() {
+                    @Override
+                    public void run() {
+                        openReleasePage(activity, release);
+                    }
+                },
+                activity.getString(R.string.update_close), new Runnable() {
+                    @Override
+                    public void run() {
+                        // Informational dialog only.
+                    }
+                },
+                null);
+    }
+
+    private static void showMessageDialog(final Activity activity,
+                                          int iconRes, int iconBgRes, int iconTintRes,
+                                          String title, String message,
+                                          String positiveLabel, final Runnable onPositive,
+                                          String negativeLabel, final Runnable onNegative,
+                                          final Runnable onCancel) {
+        if (activity.isFinishing() || activity.isDestroyed()) return;
+        final Dialog dialog = UiDialogs.createCard(activity, R.layout.dialog_update_message);
+        View iconBg = dialog.findViewById(R.id.msg_icon_bg);
+        iconBg.setBackgroundResource(iconBgRes);
+        ImageView icon = dialog.findViewById(R.id.msg_icon);
+        icon.setImageResource(iconRes);
+        icon.setColorFilter(activity.getColor(iconTintRes));
+        ((TextView) dialog.findViewById(R.id.msg_title)).setText(title);
+        ((TextView) dialog.findViewById(R.id.msg_message)).setText(message);
+
+        TextView positive = dialog.findViewById(R.id.msg_positive);
+        positive.setText(positiveLabel);
+        positive.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dismissActiveDialog();
+                if (onPositive != null) onPositive.run();
+            }
+        });
+
+        TextView negative = dialog.findViewById(R.id.msg_negative);
+        negative.setText(negativeLabel);
+        negative.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dismissActiveDialog();
+                if (onNegative != null) onNegative.run();
+            }
+        });
+
+        dialog.setOnCancelListener(new DialogInterface.OnCancelListener() {
+            @Override
+            public void onCancel(DialogInterface d) {
+                if (activeDialog == dialog) activeDialog = null;
+                if (onCancel != null) onCancel.run();
+            }
+        });
+        showDialog(activity, dialog);
     }
 
     private static void openReleasePage(Activity activity, UpdateRelease release) {
@@ -334,9 +438,18 @@ public final class UpdateManager {
         }
     }
 
-    private static void dismissQuietly(ProgressDialog progress) {
+    private static void showDialog(Activity activity, Dialog dialog) {
+        dismissActiveDialog();
+        activeDialog = dialog;
+        UiDialogs.showCentered(activity, dialog);
+    }
+
+    private static void dismissActiveDialog() {
+        Dialog dialog = activeDialog;
+        activeDialog = null;
+        if (dialog == null) return;
         try {
-            if (progress != null && progress.isShowing()) progress.dismiss();
+            if (dialog.isShowing()) dialog.dismiss();
         } catch (Exception ignored) {
         }
     }
