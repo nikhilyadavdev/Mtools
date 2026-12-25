@@ -62,8 +62,9 @@ in-app update kar sakti hai; saare tests/builds/releases GitHub Actions me hote 
 ### Tool 3 — Cash Counter
 
 - Bank cashier ke liye **denomination-wise counting**: ₹500, ₹200, ₹100, ₹50, ₹20, ₹10, ₹5 notes
-  aur ₹2, ₹1 coins (koi ₹2000 option nahi); har denomination ka apna colour-coded custom vector
-  note/coin illustration, editable quantity field, `−`/`+` stepper aur live amount
+  aur ₹2, ₹1 coins (koi ₹2000 option nahi); har denomination ka apna bada colour-coded custom vector
+  note/coin illustration (central ₹ mark ke saath), bada editable quantity field, `−`/`+` stepper aur
+  live amount
 - **Cash Total** card me live cash total aur pieces count; neeche sticky **Grand Total** bar:
   `Grand Total = Cash Total + Payment Apps Total` (breakdown line ke saath)
 - **Payment Apps** section: Paytm/PhonePe jaise app ka naam ek baar **Add App** se add karein —
@@ -200,7 +201,7 @@ KEYSTORE=/path/to/mtools-release.keystore \
 KEYSTORE_PASSWORD='<store-password>' KEY_PASSWORD='<key-password>' KEY_ALIAS=mtools-release \
 ANDROID_JAR=/path/to/android-34/android.jar \
 ./scripts/build-apk.sh
-# -> dist/Mtools-2.3.0.apk
+# -> dist/Mtools-2.3.1.apk
 ```
 
 - `android.jar`: Android SDK platform 34
@@ -238,4 +239,4 @@ bash scripts/run-tests.sh
   `LinearLayout` ko `TextView` me cast karne se); v2.1.1 me labels alag bind hote hain aur
   crash fix hai. v2.1.2 me bank-logo toggle aur naya multi-tool icon add hua. v2.2.0 me
   poora UI modern refresh aur custom update dialogs add hue. v2.2.1 se APK release keystore
-  se signed hota hai. v2.3.0 me Cash Counter tool add hua.
+  se signed hota hai. v2.3.0 me Cash Counter tool add hua aur v2.3.1 me note/coin images aur quantity input bade kiye gaye.

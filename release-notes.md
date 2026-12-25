@@ -1,3 +1,7 @@
+## Mtools 2.3.1
+
+- **Cash Counter UI**: note/coin images bade aur clear, quantity input bada, aur denomination amount ab label ke neeche saaf dikhta hai.
+
 ## Mtools 2.3.0
 
 - **Cash Counter**: ₹500–₹1 notes/coins ki counting, live Cash Total.

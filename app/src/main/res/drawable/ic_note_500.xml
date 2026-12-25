@@ -28,4 +28,12 @@
         android:strokeWidth="1.2"
         android:strokeAlpha="0.6"
         android:pathData="M11,12 H15.5 M11,16 H15.5 M11,20 H15.5 M32.5,12 H37 M32.5,16 H37 M32.5,20 H37" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#4B5A55"
+        android:strokeWidth="1.05"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeAlpha="0.85"
+        android:pathData="M21.6,13.2 H26.4 M21.6,15.2 H26.4 M25.4,13.2 C27.6,14.8 25.8,17.2 22.2,17.2 L26.2,20.2" />
 </vector>
