@@ -44,6 +44,7 @@ public final class CashCodec {
             sb.append(",\"number\":").append(receipt.number());
             sb.append(",\"createdAt\":").append(receipt.createdAt());
             sb.append(",\"updatedAt\":").append(receipt.updatedAt());
+            sb.append(',');
             appendCountFields(sb, receipt.count());
             sb.append('}');
         }
