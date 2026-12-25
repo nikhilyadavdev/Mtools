@@ -3,7 +3,10 @@ package com.nikhilyadav.passbookmaker.idpdf;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
+import android.widget.SeekBar;
 import android.widget.TextView;
 
 import com.nikhilyadav.passbookmaker.BaseToolActivity;
@@ -19,10 +22,12 @@ public class ArrangeActivity extends BaseToolActivity {
 
     private static final int STYLE_COLOUR = 0;
     private static final int STYLE_SCAN = 1;
+    private static final long WHITENESS_DEBOUNCE_MS = 180L;
 
     private final List<PlacedImage> items = new ArrayList<PlacedImage>();
     private final List<Bitmap> bitmaps = new ArrayList<Bitmap>();
     private final List<Bitmap> scanBitmaps = new ArrayList<Bitmap>();
+    private final Handler uiHandler = new Handler(Looper.getMainLooper());
 
     private ArrangeView arrangeView;
     private TextView btnStyleColour;
@@ -30,12 +35,30 @@ public class ArrangeActivity extends BaseToolActivity {
     private TextView btnPdf;
     private TextView btnShare;
     private View scanProgress;
+    private View whitenessRow;
+    private SeekBar seekWhiteness;
+    private TextView tvWhitenessValue;
 
     private int printStyle = STYLE_SCAN;
+    private int whiteness = ScanFilter.DEFAULT_WHITENESS;
+    private int scanWhiteness = -1;
     private boolean scanReady;
     private boolean scanning;
+    private boolean whitenessDebouncePending;
     private boolean destroyed;
     private int scanGeneration;
+
+    private final Runnable whitenessApply = new Runnable() {
+        @Override
+        public void run() {
+            whitenessDebouncePending = false;
+            if (destroyed || printStyle != STYLE_SCAN) {
+                updateActionState();
+                return;
+            }
+            startScanIfNeeded();
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -51,6 +74,9 @@ public class ArrangeActivity extends BaseToolActivity {
         btnPdf = findViewById(R.id.btn_pdf);
         btnShare = findViewById(R.id.btn_share);
         scanProgress = findViewById(R.id.scan_progress);
+        whitenessRow = findViewById(R.id.whiteness_row);
+        seekWhiteness = findViewById(R.id.seek_whiteness);
+        tvWhitenessValue = findViewById(R.id.tv_whiteness_value);
 
         Intent intent = getIntent();
         if (intent != null) {
@@ -63,6 +89,29 @@ public class ArrangeActivity extends BaseToolActivity {
 
         ArrangeMath.reset(items);
         arrangeView.setContent(items, bitmaps);
+
+        seekWhiteness.setMax(100);
+        seekWhiteness.setProgress(whiteness);
+        updateWhitenessLabel();
+        seekWhiteness.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                if (!fromUser) return;
+                whiteness = progress;
+                updateWhitenessLabel();
+                if (printStyle == STYLE_SCAN) {
+                    scheduleWhitenessRescan();
+                }
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {
+            }
+        });
 
         btnStyleColour.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -115,6 +164,12 @@ public class ArrangeActivity extends BaseToolActivity {
         startScanIfNeeded();
     }
 
+    private void updateWhitenessLabel() {
+        if (tvWhitenessValue != null) {
+            tvWhitenessValue.setText(String.valueOf(whiteness));
+        }
+    }
+
     private void addImage(String path) {
         if (path == null || path.isEmpty()) return;
         Bitmap bmp = ImageUtils.loadBitmap(path);
@@ -126,16 +181,29 @@ public class ArrangeActivity extends BaseToolActivity {
         bitmaps.add(bmp);
     }
 
+    private void scheduleWhitenessRescan() {
+        whitenessDebouncePending = true;
+        scanReady = false;
+        scanGeneration++;
+        updateActionState();
+        uiHandler.removeCallbacks(whitenessApply);
+        uiHandler.postDelayed(whitenessApply, WHITENESS_DEBOUNCE_MS);
+    }
+
     private void selectStyle(int style) {
         if (style == printStyle) return;
         printStyle = style;
         updateStyleUi();
         if (style == STYLE_COLOUR) {
+            uiHandler.removeCallbacks(whitenessApply);
+            whitenessDebouncePending = false;
             arrangeView.setBitmaps(bitmaps);
-        } else if (scanReady) {
-            arrangeView.setBitmaps(scanBitmaps);
         } else {
-            arrangeView.setBitmaps(bitmaps);
+            if (scanReady && scanWhiteness == whiteness) {
+                arrangeView.setBitmaps(scanBitmaps);
+            } else {
+                arrangeView.setBitmaps(bitmaps);
+            }
             startScanIfNeeded();
         }
         updateActionState();
@@ -147,10 +215,14 @@ public class ArrangeActivity extends BaseToolActivity {
         btnStyleColour.setTextColor(getColor(scan ? R.color.muted : R.color.white));
         btnStyleScan.setBackgroundResource(scan ? R.drawable.bg_seg_on : 0);
         btnStyleScan.setTextColor(getColor(scan ? R.color.white : R.color.muted));
+        if (whitenessRow != null) {
+            whitenessRow.setVisibility(scan ? View.VISIBLE : View.GONE);
+        }
     }
 
     private void updateActionState() {
-        boolean busy = scanning && printStyle == STYLE_SCAN;
+        boolean busy = printStyle == STYLE_SCAN && !items.isEmpty()
+                && (scanning || !scanReady || scanWhiteness != whiteness);
         if (scanProgress != null) {
             scanProgress.setVisibility(busy ? View.VISIBLE : View.GONE);
         }
@@ -165,14 +237,24 @@ public class ArrangeActivity extends BaseToolActivity {
     }
 
     private void startScanIfNeeded() {
-        if (scanReady || scanning || items.isEmpty()) {
-            if (scanReady && printStyle == STYLE_SCAN) arrangeView.setBitmaps(scanBitmaps);
+        if (destroyed) return;
+        if (items.isEmpty()) {
+            updateActionState();
+            return;
+        }
+        if (scanReady && scanWhiteness == whiteness) {
+            if (printStyle == STYLE_SCAN) arrangeView.setBitmaps(scanBitmaps);
+            updateActionState();
+            return;
+        }
+        if (scanning) {
             updateActionState();
             return;
         }
 
         scanning = true;
         final int generation = ++scanGeneration;
+        final int requestedWhiteness = whiteness;
         final List<String> paths = new ArrayList<String>();
         for (int i = 0; i < items.size(); i++) {
             paths.add(items.get(i).path);
@@ -192,7 +274,7 @@ public class ArrangeActivity extends BaseToolActivity {
                             failed = true;
                             break;
                         }
-                        Bitmap scan = ScanProcessor.grayscaleScan(original);
+                        Bitmap scan = ScanProcessor.grayscaleScan(original, requestedWhiteness);
                         if (scan == null) {
                             failed = true;
                             break;
@@ -211,13 +293,26 @@ public class ArrangeActivity extends BaseToolActivity {
                 runOnUiThread(new Runnable() {
                     @Override
                     public void run() {
-                        if (destroyed || generation != scanGeneration) {
+                        if (destroyed) {
                             recycleAll(finalResult);
+                            return;
+                        }
+                        if (generation != scanGeneration) {
+                            recycleAll(finalResult);
+                            scanning = false;
+                            if (!whitenessDebouncePending && printStyle == STYLE_SCAN
+                                    && !(scanReady && scanWhiteness == whiteness)) {
+                                startScanIfNeeded();
+                            } else {
+                                updateActionState();
+                            }
                             return;
                         }
                         scanning = false;
                         if (finalResult == null || finalResult.size() != paths.size()) {
                             recycleAll(finalResult);
+                            scanReady = false;
+                            scanWhiteness = -1;
                             printStyle = STYLE_COLOUR;
                             updateStyleUi();
                             arrangeView.setBitmaps(bitmaps);
@@ -226,6 +321,7 @@ public class ArrangeActivity extends BaseToolActivity {
                             recycleAll(scanBitmaps);
                             scanBitmaps.addAll(finalResult);
                             scanReady = true;
+                            scanWhiteness = requestedWhiteness;
                             if (printStyle == STYLE_SCAN) arrangeView.setBitmaps(scanBitmaps);
                         }
                         updateActionState();
@@ -258,7 +354,7 @@ public class ArrangeActivity extends BaseToolActivity {
     private byte[] exportPdf() throws Exception {
         if (items.isEmpty()) throw new IllegalStateException("Koi image nahi hai");
         if (printStyle == STYLE_SCAN) {
-            if (scanning || !scanReady) {
+            if (scanning || !scanReady || scanWhiteness != whiteness || whitenessDebouncePending) {
                 throw new IllegalStateException("Scan processing chal rahi hai");
             }
             return ImagePdfWriter.buildPdf(items, scanBitmaps);
@@ -282,6 +378,9 @@ public class ArrangeActivity extends BaseToolActivity {
     @Override
     protected void onDestroy() {
         destroyed = true;
+        whitenessDebouncePending = false;
+        uiHandler.removeCallbacks(whitenessApply);
+        uiHandler.removeCallbacksAndMessages(null);
         scanGeneration++;
         if (arrangeView != null) {
             arrangeView.setContent(items, new ArrayList<Bitmap>());
@@ -289,6 +388,7 @@ public class ArrangeActivity extends BaseToolActivity {
         recycleAll(bitmaps);
         recycleAll(scanBitmaps);
         scanReady = false;
+        scanWhiteness = -1;
         super.onDestroy();
     }
 }
