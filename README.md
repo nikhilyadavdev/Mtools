@@ -13,8 +13,9 @@ sakti hai; saare tests/builds/releases GitHub Actions me hote hain.
 - **Tools grid**: 2-column cards, `ToolRegistry` se banti hai (har tool ka icon, title, subtitle)
 - Har card par tap karke tool khulta hai; gradient app bar, installed version badge, footer
 - **Auto-update**: launch par GitHub Releases API se latest release check hota hai; agar naya
-  version hai to dialog → APK in-app download → Android installer. Offline ya error par chupchap
-  skip; "Baad me" se prompt band
+  version hai to dialog → APK in-app download → Android installer. Agar "install unknown apps"
+  permission band ho to Settings khulta hai aur wapas aane par install automatically continue
+  hota hai. Offline ya error par chupchap skip; "Baad me" se prompt band
 
 ### Tool 1 — Passbook Maker
 

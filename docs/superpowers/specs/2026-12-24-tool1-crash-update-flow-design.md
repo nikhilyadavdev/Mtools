@@ -31,8 +31,9 @@ for styling.
 - **Install:** `ACTION_VIEW` with a `content://` URI from the existing `PdfProvider`
   (`update` kind, read-only, `application/vnd.android.package-archive`) plus
   `FLAG_GRANT_READ_URI_PERMISSION`. If Android 8+ blocks unknown sources, open
-  `Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES` for Mtools; otherwise launch the
-  installer. Failures show a fallback to open the release page in a browser.
+  `Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES` for Mtools; `HomeActivity.onResume` retries
+  the pending installer once permission is granted. Otherwise launch the installer. Failures
+  show a fallback to open the release page in a browser.
 - **Permissions added:** `INTERNET` (update check/download) and
   `REQUEST_INSTALL_PACKAGES` (APK install). Tools themselves remain offline.
   `WRITE_EXTERNAL_STORAGE maxSdkVersion=28` stays unchanged.

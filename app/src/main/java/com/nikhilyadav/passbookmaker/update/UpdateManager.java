@@ -28,8 +28,25 @@ import java.net.URL;
 public final class UpdateManager {
     private static final String APK_NAME = "Mtools-update.apk";
     private static volatile boolean checking = false;
+    private static File pendingApk;
+    private static UpdateRelease pendingRelease;
 
     private UpdateManager() {
+    }
+
+    /** Retries installation after the user grants "install unknown apps". */
+    public static void onResume(Activity activity) {
+        if (activity == null) return;
+        File apk = pendingApk;
+        UpdateRelease release = pendingRelease;
+        if (apk == null || release == null || !apk.exists()) return;
+        if (Build.VERSION.SDK_INT >= 26
+                && !activity.getPackageManager().canRequestPackageInstalls()) {
+            return;
+        }
+        pendingApk = null;
+        pendingRelease = null;
+        install(activity, apk, release);
     }
 
     public static void checkOnLaunch(final Activity activity) {
@@ -229,6 +246,8 @@ public final class UpdateManager {
     private static void install(final Activity activity, File apk, final UpdateRelease release) {
         if (Build.VERSION.SDK_INT >= 26
                 && !activity.getPackageManager().canRequestPackageInstalls()) {
+            pendingApk = apk;
+            pendingRelease = release;
             new AlertDialog.Builder(activity)
                     .setTitle(R.string.update_allow_title)
                     .setMessage(R.string.update_allow_message)
@@ -241,15 +260,28 @@ public final class UpdateManager {
                                                 Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                                                 Uri.parse("package:" + activity.getPackageName())));
                                     } catch (Exception e) {
-                                        Toast.makeText(activity, R.string.update_install_failed,
-                                                Toast.LENGTH_LONG).show();
+                                        clearPendingInstall();
+                                        showDownloadFailed(activity, release, e);
                                     }
                                 }
                             })
-                    .setNegativeButton(R.string.update_later, null)
+                    .setNegativeButton(R.string.update_later,
+                            new DialogInterface.OnClickListener() {
+                                @Override
+                                public void onClick(DialogInterface dialog, int which) {
+                                    clearPendingInstall();
+                                }
+                            })
+                    .setOnCancelListener(new DialogInterface.OnCancelListener() {
+                        @Override
+                        public void onCancel(DialogInterface dialog) {
+                            clearPendingInstall();
+                        }
+                    })
                     .show();
             return;
         }
+        clearPendingInstall();
         try {
             Uri uri = new Uri.Builder()
                     .scheme("content")
@@ -264,6 +296,11 @@ public final class UpdateManager {
         } catch (Exception e) {
             showDownloadFailed(activity, release, e);
         }
+    }
+
+    private static void clearPendingInstall() {
+        pendingApk = null;
+        pendingRelease = null;
     }
 
     private static void showDownloadFailed(final Activity activity, final UpdateRelease release,

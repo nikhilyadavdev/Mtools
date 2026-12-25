@@ -55,6 +55,12 @@ public class HomeActivity extends Activity {
         UpdateManager.checkOnLaunch(this);
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        UpdateManager.onResume(this);
+    }
+
     private String installedVersion() {
         try {
             String name = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
