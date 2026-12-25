@@ -34,8 +34,16 @@ public class HomeActivity extends Activity {
             subtitle.setText(tool.subtitle());
             icon.setImageResource(tool.iconRes());
             icon.setColorFilter(getColor(tool.accentRes()));
-            boolean green = tool.accentRes() == R.color.green;
-            tile.setBackgroundResource(green ? R.drawable.bg_icon_green : R.drawable.bg_icon_blue);
+            int accent = tool.accentRes();
+            int tileBg;
+            if (accent == R.color.green) {
+                tileBg = R.drawable.bg_icon_green;
+            } else if (accent == R.color.orange) {
+                tileBg = R.drawable.bg_icon_orange;
+            } else {
+                tileBg = R.drawable.bg_icon_blue;
+            }
+            tile.setBackgroundResource(tileBg);
 
             card.setContentDescription(tool.title() + ". " + tool.subtitle());
             card.setOnClickListener(new View.OnClickListener() {

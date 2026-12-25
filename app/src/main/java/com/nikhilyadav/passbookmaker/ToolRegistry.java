@@ -1,5 +1,6 @@
 package com.nikhilyadav.passbookmaker;
 
+import com.nikhilyadav.passbookmaker.cash.CashCounterActivity;
 import com.nikhilyadav.passbookmaker.idpdf.IdPdfActivity;
 import com.nikhilyadav.passbookmaker.passbook.PassbookActivity;
 
@@ -26,7 +27,14 @@ public final class ToolRegistry {
                     "2 images crop karke A4 page par arrange karein.",
                     R.drawable.ic_idcard,
                     R.color.green,
-                    IdPdfActivity.class)
+                    IdPdfActivity.class),
+            new ToolSpec(
+                    "cash",
+                    "Cash Counter",
+                    "Cash counting, payment apps aur auto-save receipts.",
+                    R.drawable.ic_cash_counter,
+                    R.color.orange,
+                    CashCounterActivity.class)
     ));
 
     private ToolRegistry() {

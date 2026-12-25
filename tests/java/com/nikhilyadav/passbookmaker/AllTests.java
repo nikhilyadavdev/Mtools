@@ -1,5 +1,11 @@
 package com.nikhilyadav.passbookmaker;
 
+import com.nikhilyadav.passbookmaker.cash.CashCodec;
+import com.nikhilyadav.passbookmaker.cash.CashCount;
+import com.nikhilyadav.passbookmaker.cash.CashFormat;
+import com.nikhilyadav.passbookmaker.cash.CashStoreData;
+import com.nikhilyadav.passbookmaker.cash.Denomination;
+import com.nikhilyadav.passbookmaker.cash.Receipt;
 import com.nikhilyadav.passbookmaker.idpdf.ArrangeMath;
 import com.nikhilyadav.passbookmaker.idpdf.CropMath;
 import com.nikhilyadav.passbookmaker.idpdf.CropRect;
@@ -16,9 +22,11 @@ import com.nikhilyadav.passbookmaker.util.FileNames;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Calendar;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TimeZone;
 
 /**
  * Dependency-free JVM test runner for the pure-Java domain classes.
@@ -66,6 +74,13 @@ public final class AllTests {
         StringBuilder sb = new StringBuilder(s.length() * n);
         for (int i = 0; i < n; i++) sb.append(s);
         return sb.toString();
+    }
+
+    private static long utc(int year, int month, int day, int hour, int minute, int second) {
+        Calendar c = Calendar.getInstance(TimeZone.getTimeZone("GMT"));
+        c.clear();
+        c.set(year, month, day, hour, minute, second);
+        return c.getTimeInMillis();
     }
 
     private static Map<String, String> defaultsWith(String key, String value) {
@@ -455,6 +470,300 @@ public final class AllTests {
                 assertEq("notes", r.notes(), "notes");
                 assertTrue(r.hasApk(), "has apk");
                 assertFalse(new UpdateRelease("v2.1", null, null, null).hasApk(), "missing apk");
+            }
+        });
+
+        test("cash denominations: 9 values in descending order with notes and coins", new Body() {
+            public void run() {
+                int[] expected = {500, 200, 100, 50, 20, 10, 5, 2, 1};
+                Denomination[] all = Denomination.values();
+                assertEq(9, Denomination.COUNT, "count");
+                assertEq(9, all.length, "enum length");
+                for (int i = 0; i < expected.length; i++) {
+                    assertEq(expected[i], all[i].rupees(), "value at " + i);
+                }
+                for (int i = 0; i < 7; i++) {
+                    assertEq(Denomination.Kind.NOTE, all[i].kind(), "note " + all[i]);
+                    assertFalse(all[i].isCoin(), "not coin " + all[i]);
+                }
+                assertEq(Denomination.Kind.COIN, all[7].kind(), "2 coin");
+                assertEq(Denomination.Kind.COIN, all[8].kind(), "1 coin");
+                assertTrue(all[8].isCoin(), "1 is coin");
+            }
+        });
+
+        test("cash count: sample notes, coin and payment apps add up to grand total", new Body() {
+            public void run() {
+                CashCount c = new CashCount();
+                c.setQuantity(Denomination.NOTE_500, 20);
+                c.setQuantity(Denomination.NOTE_200, 10);
+                c.setQuantity(Denomination.NOTE_100, 5);
+                c.setQuantity(Denomination.COIN_1, 1);
+                assertEq(12501L, c.cashTotal(), "cash total");
+                assertEq(36L, c.pieceCount(), "piece count");
+                assertEq(0L, c.paymentTotal(), "no payments yet");
+                c.setPayment("Paytm", 1500);
+                c.setPayment("PhonePe", 1000);
+                assertEq(2500L, c.paymentTotal(), "payment total");
+                assertEq(15001L, c.grandTotal(), "grand total");
+                assertEq(1500L, c.paymentAmount("Paytm"), "paytm amount");
+                assertEq(0L, c.paymentAmount("Missing"), "missing app is zero");
+                assertFalse(c.isEmpty(), "non-empty");
+                assertTrue(new CashCount().isEmpty(), "blank count is empty");
+            }
+        });
+
+        test("cash count: negative clamps to zero, zero payment removes and copy isolates", new Body() {
+            public void run() {
+                CashCount c = new CashCount();
+                c.setQuantity(Denomination.NOTE_10, -5);
+                assertEq(0L, c.quantity(Denomination.NOTE_10), "negative quantity clamped");
+                c.setPayment("A", 100);
+                c.setPayment("A", 0);
+                assertEq(0, c.payments().size(), "zero payment removed");
+                c.setPayment("A", -50);
+                assertEq(0, c.payments().size(), "negative payment ignored");
+                c.setQuantity(Denomination.NOTE_5, 2);
+                CashCount copy = c.copy();
+                copy.setQuantity(Denomination.NOTE_5, 5);
+                copy.setPayment("B", 250);
+                assertEq(2L, c.quantity(Denomination.NOTE_5), "original qty isolated");
+                assertEq(10L, c.cashTotal(), "original total");
+                assertEq(25L, copy.cashTotal(), "copy total");
+                assertEq(0L, c.paymentTotal(), "original payments isolated");
+                assertEq(250L, copy.paymentTotal(), "copy payment");
+            }
+        });
+
+        test("payment apps: names normalize, dedupe case-insensitively and remove safely", new Body() {
+            public void run() {
+                CashStoreData s = new CashStoreData();
+                assertEq("Phone Pe UPI", CashStoreData.normalizeAppName("  Phone \n Pe\tUPI "), "normalize");
+                assertTrue(s.addPaymentApp("  Paytm "), "add paytm");
+                assertFalse(s.addPaymentApp("paytm"), "case-insensitive duplicate");
+                assertTrue(s.addPaymentApp("PhonePe"), "add phonepe");
+                assertEq(Arrays.asList("Paytm", "PhonePe"), s.paymentApps(), "order preserved");
+                assertFalse(s.addPaymentApp("   "), "blank rejected");
+                assertFalse(s.addPaymentApp(repeat("x", 29)), "too long rejected");
+                String longName = repeat("x", 28);
+                assertTrue(s.addPaymentApp(longName), "max length accepted");
+
+                CashCount draft = s.draft();
+                draft.setQuantity(Denomination.NOTE_100, 1);
+                draft.setPayment("Paytm", 200);
+                Receipt saved = s.finishDraft(1000L);
+                s.draft().setPayment("Paytm", 300);
+                assertTrue(s.removePaymentApp("Paytm"), "remove saved app");
+                assertEq(Arrays.asList("PhonePe", longName), s.paymentApps(), "app list after remove");
+                assertEq(0L, s.draft().paymentAmount("Paytm"), "draft payment cleared");
+                assertEq(200L, s.findReceipt(saved.id()).count().paymentAmount("Paytm"),
+                        "old receipt keeps app amount");
+            }
+        });
+
+        test("cash store: finish draft creates numbered receipts and empty draft saves nothing", new Body() {
+            public void run() {
+                CashStoreData s = new CashStoreData();
+                s.draft().setQuantity(Denomination.NOTE_500, 2);
+                Receipt r1 = s.finishDraft(1000L);
+                assertTrue(r1 != null, "created receipt");
+                assertEq(1, r1.number(), "first number");
+                assertEq(1000L, r1.createdAt(), "created at");
+                assertEq(1000L, r1.updatedAt(), "updated at");
+                assertEq(1000L, r1.count().cashTotal(), "total copied");
+                assertTrue(s.draft().isEmpty(), "draft reset");
+                assertEq(null, s.draftEditingId(), "edit id cleared");
+                assertEq(1, s.receipts().size(), "one receipt");
+                assertEq(null, s.finishDraft(2000L), "empty draft saves nothing");
+                assertEq(1, s.receipts().size(), "still one receipt");
+
+                s.draft().setQuantity(Denomination.NOTE_100, 1);
+                Receipt r2 = s.finishDraft(1500L);
+                assertEq(2, r2.number(), "second number");
+                assertEq(r2.id(), s.receipts().get(0).id(), "newer first");
+                assertEq(r1.id(), s.receipts().get(1).id(), "older second");
+                s.draft().setQuantity(Denomination.NOTE_100, 1);
+                Receipt r3 = s.finishDraft(3000L);
+                assertEq(3, r3.number(), "third number");
+                assertEq(r3.id(), s.receipts().get(0).id(), "latest first even after clock jump");
+            }
+        });
+
+        test("cash store: edit updates same receipt preserving created time; zeroed edit removes", new Body() {
+            public void run() {
+                CashStoreData s = new CashStoreData();
+                s.draft().setQuantity(Denomination.NOTE_200, 1);
+                s.draft().setPayment("Paytm", 50);
+                Receipt saved = s.finishDraft(1000L);
+
+                assertTrue(s.beginEdit(saved.id(), 2000L), "begin edit");
+                assertEq(saved.id(), s.draftEditingId(), "draft edit id");
+                assertEq(200L, s.draft().cashTotal(), "loaded cash");
+                assertEq(50L, s.draft().paymentAmount("Paytm"), "loaded payment");
+                s.draft().setQuantity(Denomination.NOTE_200, 3);
+                s.draft().setPayment("Paytm", 100);
+                Receipt updated = s.finishDraft(3000L);
+                assertTrue(updated != null, "updated receipt");
+                assertEq(saved.id(), updated.id(), "same id");
+                assertEq(saved.number(), updated.number(), "same number");
+                assertEq(1000L, updated.createdAt(), "created time preserved");
+                assertEq(3000L, updated.updatedAt(), "updated time set");
+                assertEq(700L, updated.count().grandTotal(), "updated total");
+                assertTrue(updated.isEdited(), "marked edited");
+                assertEq(1, s.receipts().size(), "no duplicate");
+                assertEq(null, s.draftEditingId(), "edit cleared");
+                assertTrue(s.draft().isEmpty(), "draft cleared");
+
+                assertTrue(s.beginEdit(saved.id(), 4000L), "begin edit to zero");
+                for (Denomination d : Denomination.values()) s.draft().setQuantity(d, 0);
+                s.draft().setPayment("Paytm", 0);
+                assertEq(null, s.finishDraft(5000L), "zeroed edit returns null");
+                assertEq(0, s.receipts().size(), "zeroed receipt removed");
+                assertTrue(s.draft().isEmpty(), "draft cleared after removal");
+                assertEq(null, s.draftEditingId(), "edit id cleared after removal");
+            }
+        });
+
+        test("cash store: beginEdit safely saves any other active draft and resumes same edit", new Body() {
+            public void run() {
+                CashStoreData s = new CashStoreData();
+                s.draft().setQuantity(Denomination.NOTE_100, 2);
+                Receipt first = s.finishDraft(1000L);
+                s.draft().setQuantity(Denomination.NOTE_100, 2);
+
+                assertTrue(s.beginEdit(first.id(), 2000L), "begin edit another");
+                assertEq(2, s.receipts().size(), "active draft finalized first");
+                Receipt autoSaved = null;
+                for (Receipt r : s.receipts()) {
+                    if (!r.id().equals(first.id())) autoSaved = r;
+                }
+                assertTrue(autoSaved != null, "auto saved draft exists");
+                assertEq(2, autoSaved.number(), "auto saved number");
+                assertEq(200L, autoSaved.count().cashTotal(), "auto saved total");
+                assertEq(first.id(), s.draftEditingId(), "target loaded for edit");
+                assertEq(200L, s.draft().cashTotal(), "target values loaded");
+
+                s.draft().setQuantity(Denomination.NOTE_100, 4);
+                assertTrue(s.beginEdit(first.id(), 3000L), "same target resumes");
+                assertEq(400L, s.draft().cashTotal(), "draft changes kept");
+                assertEq(2, s.receipts().size(), "no extra receipt");
+                assertEq(first.id(), s.draftEditingId(), "same edit id");
+            }
+        });
+
+        test("cash store: prune keeps only current calendar month in given timezone", new Body() {
+            public void run() {
+                TimeZone gmt = TimeZone.getTimeZone("GMT");
+                long decStart = utc(2026, Calendar.DECEMBER, 1, 0, 0, 0);
+                CashStoreData s = new CashStoreData();
+                s.addPaymentApp("Paytm");
+                s.draft().setQuantity(Denomination.NOTE_100, 1);
+                Receipt old = s.finishDraft(decStart - 1);
+                s.draft().setQuantity(Denomination.NOTE_200, 1);
+                Receipt current = s.finishDraft(decStart);
+                assertTrue(s.beginEdit(old.id(), decStart + 1000), "editing old draft");
+                s.pruneForMonth(decStart + 5000, gmt);
+                assertEq(1, s.receipts().size(), "one current receipt");
+                assertEq(current.id(), s.receipts().get(0).id(), "current kept");
+                assertEq(Arrays.asList("Paytm"), s.paymentApps(), "apps survive prune");
+                assertEq(null, s.draftEditingId(), "stale edit id cleared");
+                assertEq(100L, s.draft().cashTotal(), "draft values retained, now new");
+
+                long receiptTs = utc(2026, Calendar.DECEMBER, 1, 0, 0, 0);
+                long nowTs = utc(2026, Calendar.DECEMBER, 1, 9, 0, 0);
+                CashStoreData gmtStore = new CashStoreData();
+                gmtStore.draft().setQuantity(Denomination.NOTE_10, 1);
+                gmtStore.finishDraft(receiptTs);
+                gmtStore.pruneForMonth(nowTs, gmt);
+                assertEq(1, gmtStore.receipts().size(), "same month in GMT");
+
+                CashStoreData laStore = new CashStoreData();
+                laStore.draft().setQuantity(Denomination.NOTE_10, 1);
+                laStore.finishDraft(receiptTs);
+                laStore.pruneForMonth(nowTs, TimeZone.getTimeZone("America/Los_Angeles"));
+                assertEq(0, laStore.receipts().size(), "previous month in Los Angeles");
+            }
+        });
+
+        test("cash codec: full store round-trip preserves special app names and draft", new Body() {
+            public void run() {
+                CashStoreData s = new CashStoreData();
+                s.addPaymentApp("Paytm");
+                String tricky = "PhonePe \"UPI\" \\ & Co";
+                s.addPaymentApp(tricky);
+                s.draft().setQuantity(Denomination.NOTE_500, 3);
+                s.draft().setQuantity(Denomination.COIN_2, 4);
+                s.draft().setPayment("Paytm", 1250);
+                s.draft().setPayment(tricky, 500);
+                s.finishDraft(1000L);
+                s.draft().setQuantity(Denomination.NOTE_100, 7);
+                s.draft().setPayment("Paytm", 99);
+
+                String json = CashCodec.encode(s);
+                CashStoreData d = CashCodec.decode(json);
+                assertEq(s.paymentApps(), d.paymentApps(), "app names escaped");
+                assertEq(700L, d.draft().cashTotal(), "draft cash");
+                assertEq(99L, d.draft().paymentAmount("Paytm"), "draft payment");
+                assertEq(null, d.draftEditingId(), "draft editing null");
+                assertEq(1, d.receipts().size(), "receipt count");
+                Receipt r = d.receipts().get(0);
+                assertEq(1508L, r.count().cashTotal(), "cash total");
+                assertEq(1750L, r.count().paymentTotal(), "payment total");
+                assertEq(3258L, r.count().grandTotal(), "grand total");
+                assertEq(1250L, r.count().paymentAmount("Paytm"), "paytm");
+                assertEq(500L, r.count().paymentAmount(tricky), "tricky name exact");
+
+                assertTrue(d.beginEdit(r.id(), 2000L), "begin edit");
+                CashStoreData d2 = CashCodec.decode(CashCodec.encode(d));
+                assertEq(r.id(), d2.draftEditingId(), "editing id round-trip");
+                assertEq(1508L, d2.draft().cashTotal(), "editing draft cash");
+            }
+        });
+
+        test("cash codec: blank input is empty store and malformed JSON throws", new Body() {
+            public void run() {
+                CashStoreData empty = CashCodec.decode(CashCodec.encode(new CashStoreData()));
+                assertEq(0, empty.paymentApps().size(), "empty apps");
+                assertEq(0, empty.receipts().size(), "empty receipts");
+                assertTrue(empty.draft().isEmpty(), "empty draft");
+                CashStoreData fromNull = CashCodec.decode(null);
+                CashStoreData fromBlank = CashCodec.decode("  \n ");
+                assertEq(0, fromNull.receipts().size(), "null input empty");
+                assertEq(0, fromBlank.receipts().size(), "blank input empty");
+
+                boolean threw = false;
+                try {
+                    CashCodec.decode("{not json");
+                } catch (IllegalArgumentException e) {
+                    threw = true;
+                }
+                assertTrue(threw, "malformed JSON throws");
+                boolean badVersion = false;
+                try {
+                    CashCodec.decode("{\"version\":99}");
+                } catch (IllegalArgumentException e) {
+                    badVersion = true;
+                }
+                assertTrue(badVersion, "unsupported version throws");
+            }
+        });
+
+        test("cash format: Indian grouping and receipt date labels", new Body() {
+            public void run() {
+                assertEq("₹0", CashFormat.rupees(0), "zero");
+                assertEq("₹999", CashFormat.rupees(999), "hundreds");
+                assertEq("₹1,000", CashFormat.rupees(1000), "thousand");
+                assertEq("₹99,999", CashFormat.rupees(99999), "five digits");
+                assertEq("₹1,00,000", CashFormat.rupees(100000), "lakh");
+                assertEq("₹1,23,45,678", CashFormat.rupees(12345678), "crore");
+                assertEq("-₹1,00,000", CashFormat.rupees(-100000), "negative");
+                long ts = utc(2026, Calendar.DECEMBER, 25, 6, 5, 0);
+                TimeZone gmt = TimeZone.getTimeZone("GMT");
+                assertEq("25 Dec 2026", CashFormat.date(ts, gmt), "date");
+                assertEq("6:05 am", CashFormat.time(ts, gmt), "time");
+                assertEq("25 Dec 2026, 6:05 am", CashFormat.dateTime(ts, gmt), "dateTime");
+                assertEq("December 2026", CashFormat.monthLabel(ts, gmt), "monthLabel");
+                assertEq("DEC", CashFormat.monthBadge(ts, gmt), "monthBadge");
             }
         });
 

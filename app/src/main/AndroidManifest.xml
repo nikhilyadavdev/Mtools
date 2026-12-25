@@ -66,6 +66,22 @@
             android:exported="false"
             android:screenOrientation="portrait" />
 
+        <activity
+            android:name=".cash.CashCounterActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".cash.CashHistoryActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <activity
+            android:name=".cash.ReceiptActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
         <provider
             android:name=".PdfProvider"
             android:authorities="com.nikhilyadav.passbookmaker.files"

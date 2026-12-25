@@ -1,10 +1,11 @@
 # Mtools
 
-Do offline tools ek app me — **Passbook Maker** (bank account details se passbook-style A4 PDF)
-aur **Image to A4 PDF** (1–2 images ko crop karke A4 page par arrange karke single-page PDF).
-Poori UI native Android framework (Java + custom Views/Canvas) me hai: koi WebView nahi, koi
-third-party library nahi. App GitHub Releases se naya version check karke in-app update kar
-sakti hai; saare tests/builds/releases GitHub Actions me hote hain.
+Teen offline tools ek app me — **Passbook Maker** (bank account details se passbook-style A4 PDF),
+**Image to A4 PDF** (1–2 images ko crop karke A4 page par arrange karke single-page PDF), aur
+**Cash Counter** (bank cashier ke liye denomination-wise cash counting, payment apps aur
+calendar-month receipts). Poori UI native Android framework (Java + custom Views/Canvas) me hai:
+koi WebView nahi, koi third-party library nahi. App GitHub Releases se naya version check karke
+in-app update kar sakti hai; saare tests/builds/releases GitHub Actions me hote hain.
 
 ## Features
 
@@ -12,9 +13,10 @@ sakti hai; saare tests/builds/releases GitHub Actions me hote hain.
 
 - **Tools grid**: 2-column cards, `ToolRegistry` se banti hai (har tool ka icon, title, subtitle);
   app icon/launcher aur Home header me 2×2 tools-grid multi-tool logo
+- Teeno tools ke liye accent tiles: blue Passbook, green Image to A4 PDF, orange Cash Counter
 - Har card par tap karke tool khulta hai; rounded gradient app bar, installed version badge, footer
 - **Modern UI**: blue/slate design system, rounded cards, filled inputs, readable Roboto
-  typography aur consistent buttons (blue Download, soft-blue Share, red Remove)
+  typography aur consistent buttons (blue primary, soft-blue tonal, red danger)
 - **Auto-update**: launch par GitHub Releases API se latest release check hota hai; agar naya
   version hai to custom update dialog (version chips + cleaned release notes) → APK in-app
   download custom progress bar ke saath → Android installer. Agar "install unknown apps"
@@ -57,11 +59,48 @@ sakti hai; saare tests/builds/releases GitHub Actions me hote hain.
 - Session ke temp files `cacheDir/idpdf` + `cacheDir/media` me rehte hain aur tool band/exit hone
   par saaf ho jate hain
 
+### Tool 3 — Cash Counter
+
+- Bank cashier ke liye **denomination-wise counting**: ₹500, ₹200, ₹100, ₹50, ₹20, ₹10, ₹5 notes
+  aur ₹2, ₹1 coins (koi ₹2000 option nahi); har denomination ka apna colour-coded custom vector
+  note/coin illustration, editable quantity field, `−`/`+` stepper aur live amount
+- **Cash Total** card me live cash total aur pieces count; neeche sticky **Grand Total** bar:
+  `Grand Total = Cash Total + Payment Apps Total` (breakdown line ke saath)
+- **Payment Apps** section: Paytm/PhonePe jaise app ka naam ek baar **Add App** se add karein —
+  trim + whitespace collapse, max 28 chars, case-insensitive duplicate check; naam hamesha saved
+  rehta hai aur har counting me amount field reset (0) ke saath dikhta hai. Remove icon custom
+  confirmation dialog kholta hai; remove karne par saved naam aur current draft se amount hatega,
+  purani saved receipts ka amount waisa hi rahega
+- **No Done button**: har change turant totals update karta hai aur draft ~350 ms debounce ke saath
+  internal storage me auto-save hota hai (Home/recents/process death ke baad bhi draft wapas).
+  **Back** (toolbar ya system) counting finish karta hai:
+  - naya non-empty draft → current date/time aur next sequential number ke saath receipt save
+  - empty naya draft → kuch save nahi
+  - edit draft → wahi receipt update (id, number aur original date/time preserve; edited timestamp
+    set), koi duplicate nahi
+  - edit draft poora zero → wahi receipt remove
+- **History** button alag screen kholta hai jo sirf **current calendar month** ki receipts dikhati
+  hai (latest first). Month summary card: month/year, month total, receipt count aur Cash + Apps
+  breakdown; receipt-style cards par number, date/time, Grand Total, Cash/Apps chips aur chevron.
+  Purane mahino ki receipts storage se prune ho jati hain; saved payment-app names kabhi prune nahi
+  hote. Is mahine koi receipt na ho to clean empty state
+- **Receipt detail**: receipt-paper card with Mtools brand, receipt number, date/time, sirf
+  non-zero denomination lines (note/coin image, `₹500 × 20`, amount), non-zero payment-app lines,
+  Cash total, Payment Apps total, highlighted Grand Total, edited timestamp (agar edit hui ho) aur
+  auto-saved footer. **Edit Receipt** receipt ko Cash Counter me `EDIT` badge ke saath kholta hai;
+  agar koi dusra active draft tha to pehle wahi safely save hota hai taaki koi count na kho'e.
+  Receipt zero karke remove ho jaye to Receipt screen History par wapas chali jati hai
+- **Storage**: pure-Java domain (`Denomination`, `CashCount`, `Receipt`, `CashStoreData`,
+  `CashCodec`, `CashFormat`) + Android `CashRepository`; versioned JSON internal
+  `filesDir/cash_counter.json` me atomic temp-file write aur `.bak` fallback ke saath save hota hai
+  (app updates ke baad bhi safe rehta hai). Koi naya permission nahi
+
 ### Common
 
-- **Tools offline**: dono tools bina internet ke kaam karte hain; network sirf optional GitHub
-  Release update check/download ke liye use hota hai. CAMERA permission nahi (system camera app
-  ko `ACTION_IMAGE_CAPTURE` + writable content URI se invoke karta hai)
+- **Teeno tools offline**: Passbook, A4 PDF aur Cash Counter bina internet ke kaam karte hain;
+  network sirf optional GitHub Release update check/download ke liye use hota hai. CAMERA
+  permission nahi (system camera app ko `ACTION_IMAGE_CAPTURE` + writable content URI se invoke
+  karta hai)
 - Permissions: `INTERNET` (update check/download only), `REQUEST_INSTALL_PACKAGES` (downloaded
   APK installer), aur `WRITE_EXTERNAL_STORAGE` (`maxSdkVersion=28`, Downloads save ke liye purane
   Android par)
@@ -88,24 +127,30 @@ app/src/main/
       UpdateRelease.java                  <- release metadata model
       GitHubReleases.java                 <- GitHub Releases API fetch/parse
       UpdateManager.java                  <- update dialog, download, installer launch
-    util/A4.java, FileNames.java, PdfStore.java
+    util/A4.java, FileNames.java, PdfStore.java, UiDialogs.java
     passbook/
       PassbookActivity.java               <- form, tabs, live preview, export
       PassbookFormModel.java, PassbookLayout.java, PassbookLayoutEngine.java
       PassbookPageRenderer.java, PassbookPreviewView.java, PassbookPdfWriter.java
     idpdf/
       IdPdfActivity.java                  <- 2 slots, gallery/camera, crop handoff
-      SlotSession.java                    <- pure slot/crop transaction state
-      ImageUtils.java                     <- decode + EXIF, rotate, crop, temp PNG
+      SlotSession.java, ImageUtils.java
       CropActivity.java, CropView.java    <- crop UI
       ArrangeActivity.java, ArrangeView.java <- arrange on A4
       ImagePdfWriter.java                 <- A4 PDF writer
       CropRect.java, CropMath.java, ImageMath.java, PlacedImage.java, ArrangeMath.java
+    cash/
+      Denomination.java, CashCount.java, Receipt.java
+      CashStoreData.java, CashCodec.java, CashFormat.java  <- pure-Java domain + JSON
+      CashRepository.java                 <- atomic internal JSON storage + .bak fallback
+      CashUi.java                         <- note/coin icon mapping + initial helper
+      CashCounterActivity.java            <- counting, payment apps, draft auto-save
+      CashHistoryActivity.java            <- calendar-month history + summary
+      ReceiptActivity.java                <- receipt-paper detail + edit handoff
   res/layout/, res/drawable/, res/values/  <- XML layouts, shapes/vectors, strings/colors
 version.properties                      <- VERSION_NAME / VERSION_CODE single source
 release-notes.md                        <- GitHub Release notes (in-app dialog me bhi dikhte hain)
-keystore/mtools-debug.keystore          <- stable debug signing key (v2.0+ update-compatible CI)
-tests/java/com/nikhilyadav/passbookmaker/AllTests.java  <- pure-Java domain tests
+tests/java/com/nikhilyadav/passbookmaker/AllTests.java  <- pure-Java domain tests (38)
 scripts/run-tests.sh                    <- domain tests (javac + java, no Android needed)
 scripts/build-apk.sh                    <- Gradle ke bina signed APK build
 docs/superpowers/                       <- design, plan, mockups
@@ -120,7 +165,9 @@ docs/superpowers/                       <- design, plan, mockups
 2. Launcher icon drawable add karein (`res/drawable/ic_*.xml`).
 3. `ToolRegistry.java` me `TOOLS` list me ek `ToolSpec` entry add karein (id, title, subtitle,
    icon, accent colour, target Activity) aur `AndroidManifest.xml` me Activity declare karein.
-4. Home grid khud-ba-khud naya card dikha dega — HomeActivity edit karne ki zarurat nahi.
+4. Home grid khud-ba-khud naya card dikha dega. HomeActivity abhi `R.color.green`,
+   `R.color.orange` aur default blue accents ke liye tile background chunta hai; koi naya accent
+   colour ho to HomeActivity me uska tile background mapping add karein.
 
 ## APK kaise banayein (GitHub Actions)
 
@@ -128,9 +175,9 @@ Saare builds, tests aur releases **GitHub Actions** me hote hain — phone par k
 
 - `main` par har push (ya Actions tab se manual **Build and Release APK** run) par workflow:
   1. JDK 17 + Android platform 34/build-tools 34.0.0 set up karta hai
-  2. `scripts/run-tests.sh` chalata hai
+  2. `scripts/run-tests.sh` chalata hai (38 pure-Java tests)
   3. `scripts/build-apk.sh` se signed APK banata hai
-  4. GitHub Release `<tag>` (jaise `v2.2.1`) par `Mtools-<version>.apk` asset publish karta hai
+  4. GitHub Release `<tag>` (jaise `v2.3.0`) par `Mtools-<version>.apk` asset publish karta hai
   5. APK ko workflow artifact `Mtools-<version>-apk` ke roop me bhi upload karta hai
 - Release asset hi in-app updater ka source hai:
   `https://github.com/nikhilyadavdev/Mtools/releases/latest`
@@ -153,7 +200,7 @@ KEYSTORE=/path/to/mtools-release.keystore \
 KEYSTORE_PASSWORD='<store-password>' KEY_PASSWORD='<key-password>' KEY_ALIAS=mtools-release \
 ANDROID_JAR=/path/to/android-34/android.jar \
 ./scripts/build-apk.sh
-# -> dist/Mtools-2.2.1.apk
+# -> dist/Mtools-2.3.0.apk
 ```
 
 - `android.jar`: Android SDK platform 34
@@ -170,22 +217,25 @@ ANDROID_JAR=/path/to/android-34/android.jar \
 
 ```bash
 bash scripts/run-tests.sh
-# -> All tests passed (27 tests)
+# -> All tests passed (38 tests)
 ```
 
 ## Notes
 
-- APK ab release keystore se signed hai; keystore aur passwords GitHub Actions Secrets aur is
-  phone par local backup (`/root/mtools-release-backup/`) me hain. Is backup ko safe rakhein —
-  future in-app updates ke liye wahi signing key chahiye. Play Store par publish karna ho to
-  Play App Signing use karein.
-- Dono tools offline kaam karte hain; network sirf optional GitHub Release update check/download
+- APK release keystore se signed hai; keystore aur passwords GitHub Actions Secrets aur local
+  backup (`/root/mtools-release-backup/`) me hain. Is backup ko safe rakhein — future in-app
+  updates ke liye wahi signing key chahiye. Play Store par publish karna ho to Play App Signing
+  use karein.
+- Teeno tools offline kaam karte hain; network sirf optional GitHub Release update check/download
   ke liye use hota hai. Downloaded APK `cacheDir/update/` me rehta hai aur update dialog me
   release notes dikhte hain.
+- Cash Counter ka data internal `filesDir/cash_counter.json` me rehta hai, isliye app update ke
+  baad bhi receipts aur saved payment-app names bane rehte hain; uninstall ya clear data par
+  delete ho jata hai. History sirf current calendar month ki receipts rakhti hai.
 - Application ID `com.nikhilyadav.passbookmaker` (internal) same rakha gaya hai taaki existing
   install par update ho sake; app ka visible naam **Mtools** hai.
 - v2.0 me Tool 1 (Passbook Maker) open hote hi crash hota tha (`tab_details` / `tab_preview`
   `LinearLayout` ko `TextView` me cast karne se); v2.1.1 me labels alag bind hote hain aur
   crash fix hai. v2.1.2 me bank-logo toggle aur naya multi-tool icon add hua. v2.2.0 me
   poora UI modern refresh aur custom update dialogs add hue. v2.2.1 se APK release keystore
-  se signed hota hai.
+  se signed hota hai. v2.3.0 me Cash Counter tool add hua.

@@ -1,3 +1,9 @@
+## Mtools 2.3.0
+
+- **Cash Counter**: ₹500–₹1 notes/coins ki counting, live Cash Total.
+- **Payment Apps**: app naam ek baar add karein, amounts har baar bharein; Grand Total = Cash + Apps.
+- **Auto-save History**: Back par receipt save; is calendar month ki receipt-style History, Edit se same receipt update.
+
 ## Mtools 2.2.1
 
 - **Release signing**: APK ab production release keystore se signed hai (GitHub Actions Secrets); debug key use nahi hoti.
