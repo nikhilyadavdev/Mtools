@@ -4,8 +4,10 @@ import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
+import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.ScrollView;
+import android.widget.Switch;
 import android.widget.TextView;
 
 import com.nikhilyadav.passbookmaker.BaseToolActivity;
@@ -17,6 +19,9 @@ import java.util.Map;
 
 /** Passbook Maker: bank detail form, live A4 preview, guides and stats. */
 public class PassbookActivity extends BaseToolActivity {
+    private static final String PREFS = "mtools_passbook";
+    private static final String KEY_SHOW_BANK_LOGO = "show_bank_logo";
+
     private EditText fCif;
     private EditText fAcct;
     private EditText fIfsc;
@@ -30,6 +35,8 @@ public class PassbookActivity extends BaseToolActivity {
     private TextView btnReset;
     private TextView btnPdf;
     private TextView btnShare;
+    private View bankLogoRow;
+    private Switch bankLogoToggle;
 
     private View tabDetails;
     private View tabPreview;
@@ -57,6 +64,7 @@ public class PassbookActivity extends BaseToolActivity {
     private TextView freeNote;
 
     private String nominee = "NO";
+    private boolean showBankLogo;
     private PassbookLayout currentLayout;
 
     @Override
@@ -69,6 +77,7 @@ public class PassbookActivity extends BaseToolActivity {
         bindViews();
         attachInputBehavior();
         setupNominee();
+        setupBankLogo();
         setupTabs();
         setupActions();
         applyDefaults();
@@ -90,6 +99,8 @@ public class PassbookActivity extends BaseToolActivity {
         btnReset = findViewById(R.id.btn_reset);
         btnPdf = findViewById(R.id.btn_pdf);
         btnShare = findViewById(R.id.btn_share);
+        bankLogoRow = findViewById(R.id.bank_logo_row);
+        bankLogoToggle = findViewById(R.id.switch_bank_logo);
 
         tabDetails = findViewById(R.id.tab_details);
         tabPreview = findViewById(R.id.tab_preview);
@@ -188,6 +199,28 @@ public class PassbookActivity extends BaseToolActivity {
         btnNomNo.setTextColor(getColor(yes ? R.color.muted : R.color.white));
     }
 
+    private void setupBankLogo() {
+        showBankLogo = getSharedPreferences(PREFS, MODE_PRIVATE)
+                .getBoolean(KEY_SHOW_BANK_LOGO, false);
+        bankLogoToggle.setChecked(showBankLogo);
+        bankLogoToggle.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                if (showBankLogo == isChecked) return;
+                showBankLogo = isChecked;
+                getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                        .putBoolean(KEY_SHOW_BANK_LOGO, isChecked).apply();
+                render();
+            }
+        });
+        bankLogoRow.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                bankLogoToggle.toggle();
+            }
+        });
+    }
+
     private void setupTabs() {
         tabDetails.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -276,6 +309,7 @@ public class PassbookActivity extends BaseToolActivity {
         PassbookLayout layout = PassbookLayoutEngine.compute(readValues());
         currentLayout = layout;
         if (preview == null) return;
+        preview.setShowWatermark(showBankLogo);
         preview.setLayout(layout);
 
         boolean autoFit = layout.fontSizePt < PassbookLayoutEngine.BASE_SIZE;
@@ -328,7 +362,8 @@ public class PassbookActivity extends BaseToolActivity {
     private byte[] exportPdf() throws Exception {
         PassbookLayout layout = PassbookLayoutEngine.compute(readValues());
         currentLayout = layout;
-        android.graphics.Bitmap watermark = PassbookPageRenderer.loadWatermark(this);
+        android.graphics.Bitmap watermark = showBankLogo
+                ? PassbookPageRenderer.loadWatermark(this) : null;
         android.graphics.Typeface mono = PassbookPageRenderer.loadTypeface(this);
         return PassbookPdfWriter.buildPdf(layout, watermark, mono);
     }

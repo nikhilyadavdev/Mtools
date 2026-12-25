@@ -21,6 +21,7 @@ public class PassbookPreviewView extends View {
     private Bitmap watermark;
     private Typeface mono;
     private boolean assetsLoaded;
+    private boolean showWatermark;
 
     private final Paint pagePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint borderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -48,6 +49,13 @@ public class PassbookPreviewView extends View {
 
     public void setLayout(PassbookLayout layout) {
         this.layout = layout;
+        invalidate();
+    }
+
+    /** Shows or hides the bank watermark/logo in the live preview. */
+    public void setShowWatermark(boolean show) {
+        if (this.showWatermark == show) return;
+        this.showWatermark = show;
         invalidate();
     }
 
@@ -102,7 +110,8 @@ public class PassbookPreviewView extends View {
         float offsetY = pageRect.top + (pageRect.height() - drawH) / 2f;
         canvas.translate(offsetX, offsetY);
         canvas.scale(pxPerMm, pxPerMm);
-        PassbookPageRenderer.draw(canvas, layout, textPaint, watermark, mono, true);
+        PassbookPageRenderer.draw(canvas, layout, textPaint,
+                showWatermark ? watermark : null, mono, true);
         canvas.restore();
 
         canvas.drawRoundRect(pageRect, radius, radius, borderPaint);

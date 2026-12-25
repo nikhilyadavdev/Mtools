@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">Mtools</string>
     <string name="home_subtitle">Sab tools ek jagah</string>
-    <string name="home_version">v2.1.1</string>
+    <string name="home_version">v2.1.2</string>
     <string name="home_heading">Tools</string>
     <string name="home_question">Kaunsa tool use karna hai?</string>
     <string name="home_footer">Offline tools · updates GitHub Releases se</string>
@@ -45,6 +45,8 @@
     <string name="hint_addr">Full communication address</string>
     <string name="nominee_yes">Yes</string>
     <string name="nominee_no">No</string>
+    <string name="passbook_bank_logo_title">Bank logo (watermark)</string>
+    <string name="passbook_bank_logo_desc">ON karne par preview aur PDF me Baroda U.P. Bank logo dikhega.</string>
     <string name="chip_a4">A4 · 210×297 mm</string>
     <string name="chip_max_pt">Max 13 pt</string>
     <string name="chip_limit">8.5 cm top limit</string>

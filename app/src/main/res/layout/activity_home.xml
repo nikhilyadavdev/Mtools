@@ -18,16 +18,14 @@
 
         <FrameLayout
             android:layout_width="42dp"
-            android:layout_height="42dp"
-            android:background="@drawable/bg_brand_tile">
+            android:layout_height="42dp">
 
             <ImageView
-                android:layout_width="24dp"
-                android:layout_height="24dp"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
                 android:layout_gravity="center"
                 android:contentDescription="@null"
-                android:src="@drawable/ic_passbook"
-                android:tint="@color/white" />
+                android:src="@drawable/ic_mtools" />
         </FrameLayout>
 
         <LinearLayout

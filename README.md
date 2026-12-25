@@ -10,7 +10,8 @@ sakti hai; saare tests/builds/releases GitHub Actions me hote hain.
 
 ### Home
 
-- **Tools grid**: 2-column cards, `ToolRegistry` se banti hai (har tool ka icon, title, subtitle)
+- **Tools grid**: 2-column cards, `ToolRegistry` se banti hai (har tool ka icon, title, subtitle);
+  app icon/launcher aur Home header me 2×2 tools-grid multi-tool logo
 - Har card par tap karke tool khulta hai; gradient app bar, installed version badge, footer
 - **Auto-update**: launch par GitHub Releases API se latest release check hota hai; agar naya
   version hai to dialog → APK in-app download → Android installer. Agar "install unknown apps"
@@ -23,13 +24,16 @@ sakti hai; saare tests/builds/releases GitHub Actions me hote hain.
 - **Details** tab: CIF, Account Number, IFSC, A/C Holder, Occupation, Comm Address, Nominee
   Yes/No, MICR. Personal fields blank; defaults: IFSC `BARB0BUPGBX`, MICR `273454062`, Nominee `NO`;
   **Reset** se defaults wapas
+- **Bank logo (watermark)** toggle (Details tab, default **OFF**): ON karne par live preview aur
+  Download/Share PDF dono me Baroda U.P. Bank watermark dikhta hai; OFF par dono me nahi. Choice
+  `SharedPreferences` me save rehti hai aur Reset se nahi badalti
 - **Preview** tab: live A4 preview with guides (8.5 cm limit red, text area green, free space
   orange), legend, 2×2 stats (text height, bottom-from-top, remaining, font size) aur free space note
 - **13 pt** max font (Courier Prime embedded, offline); details lambi hone par 0.5 pt steps me
   auto-shrink (min 6 pt); 180° flipped right-anchored text; labels 14 chars wide + `" : "`;
   continuation lines 17 spaces indent; line height 1.35; 8 rows (CIF → MICR)
 - Muted grayscale **Baroda U.P. Bank watermark** (51 mm wide, centre 92 mm / 43 mm from top, 180°,
-  9% opacity)
+  9% opacity) — sirf tab jab Bank logo toggle ON ho
 - Inputs live auto-UPPERCASE (cursor/selection preserve)
 - **Download PDF** → `Downloads/bank-details.pdf`; **Share** → Android share sheet
 
@@ -121,7 +125,7 @@ Saare builds, tests aur releases **GitHub Actions** me hote hain — phone par k
   1. JDK 17 + Android platform 34/build-tools 34.0.0 set up karta hai
   2. `scripts/run-tests.sh` chalata hai
   3. `scripts/build-apk.sh` se signed APK banata hai
-  4. GitHub Release `<tag>` (jaise `v2.1.1`) par `Mtools-<version>.apk` asset publish karta hai
+  4. GitHub Release `<tag>` (jaise `v2.1.2`) par `Mtools-<version>.apk` asset publish karta hai
   5. APK ko workflow artifact `Mtools-<version>-apk` ke roop me bhi upload karta hai
 - Release asset hi in-app updater ka source hai:
   `https://github.com/nikhilyadavdev/Mtools/releases/latest`
@@ -141,7 +145,7 @@ Saare builds, tests aur releases **GitHub Actions** me hote hain — phone par k
 # chahiye: JDK 17+, aapt2, zipalign, apksigner, python3
 ANDROID_JAR=/path/to/android-34/android.jar \
 ./scripts/build-apk.sh
-# -> dist/Mtools-2.1.1.apk
+# -> dist/Mtools-2.1.2.apk
 ```
 
 - `android.jar`: Android SDK platform 34
@@ -168,4 +172,4 @@ bash scripts/run-tests.sh
   install par update ho sake; app ka visible naam **Mtools** hai.
 - v2.0 me Tool 1 (Passbook Maker) open hote hi crash hota tha (`tab_details` / `tab_preview`
   `LinearLayout` ko `TextView` me cast karne se); v2.1.1 me labels alag bind hote hain aur
-  crash fix hai.
+  crash fix hai. v2.1.2 me bank-logo toggle aur naya multi-tool icon add hua.
