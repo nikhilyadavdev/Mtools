@@ -8,8 +8,16 @@
 #   - android.jar from Android platform 34
 #   - d8 (r8.jar)                  -> D8_JAR=/path/to/r8-9.6.3.jar  or  D8_BIN=d8
 #
+# Release signing (required):
+#   KEYSTORE=/path/to/mtools-release.keystore
+#   KEYSTORE_PASSWORD=<store password>
+#   KEY_ALIAS=mtools-release          (optional, this is the default)
+#   KEY_PASSWORD=<key password>       (optional, defaults to KEYSTORE_PASSWORD)
+#
 # Examples:
-#   ANDROID_JAR=/path/to/android-34/android.jar D8_JAR=/path/to/r8-9.6.3.jar ./scripts/build-apk.sh
+#   KEYSTORE=/path/to/release.keystore KEYSTORE_PASSWORD=*** \
+#     ANDROID_JAR=/path/to/android-34/android.jar D8_JAR=/path/to/r8-9.6.3.jar \
+#     ./scripts/build-apk.sh
 #   ANDROID_HOME=~/Android/Sdk ./scripts/build-apk.sh   (if build-tools + platform-34 exist)
 # ---------------------------------------------------------------------------
 set -euo pipefail
@@ -124,16 +132,21 @@ PY
 echo "==> zipalign"
 "$ZIPALIGN" -f 4 "$BUILD/unaligned.apk" "$BUILD/aligned.apk"
 
-echo "==> sign (debug key)"
-KS="${KEYSTORE:-$ROOT/keystore/mtools-debug.keystore}"
-mkdir -p "$(dirname "$KS")"
+echo "==> sign (release key)"
+KS="${KEYSTORE:-$ROOT/keystore/mtools-release.keystore}"
+KEY_ALIAS="${KEY_ALIAS:-mtools-release}"
 if [ ! -f "$KS" ]; then
-  keytool -genkeypair -keystore "$KS" -storepass android -alias androiddebugkey \
-    -keypass android -keyalg RSA -keysize 2048 -validity 10000 \
-    -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1
+  echo "ERROR: release keystore not found: $KS (set KEYSTORE)" >&2
+  exit 1
 fi
-sign_run sign --ks "$KS" --ks-key-alias androiddebugkey \
-  --ks-pass pass:android --key-pass pass:android \
+if [ -z "${KEYSTORE_PASSWORD:-}" ]; then
+  echo "ERROR: KEYSTORE_PASSWORD must be set for release signing" >&2
+  exit 1
+fi
+KEY_PASSWORD="${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
+export KEYSTORE_PASSWORD KEY_PASSWORD
+sign_run sign --ks "$KS" --ks-key-alias "$KEY_ALIAS" \
+  --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD \
   --out "$OUT/$APK_NAME" "$BUILD/aligned.apk"
 
 echo "==> verify"

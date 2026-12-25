@@ -1,3 +1,8 @@
+## Mtools 2.2.1
+
+- **Release signing**: APK ab production release keystore se signed hai (GitHub Actions Secrets); debug key use nahi hoti.
+- Zaroori: v2.2.0 debug key se signed tha, isliye ek baar purani app uninstall karke v2.2.1 install karein. Uske baad in-app updates normal chalenge.
+
 ## Mtools 2.2.0
 
 - **Modern UI**: Home, Passbook, A4 PDF, Crop/Arrange — naya blue/slate design aur clean buttons.

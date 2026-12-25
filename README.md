@@ -130,7 +130,7 @@ Saare builds, tests aur releases **GitHub Actions** me hote hain — phone par k
   1. JDK 17 + Android platform 34/build-tools 34.0.0 set up karta hai
   2. `scripts/run-tests.sh` chalata hai
   3. `scripts/build-apk.sh` se signed APK banata hai
-  4. GitHub Release `<tag>` (jaise `v2.2.0`) par `Mtools-<version>.apk` asset publish karta hai
+  4. GitHub Release `<tag>` (jaise `v2.2.1`) par `Mtools-<version>.apk` asset publish karta hai
   5. APK ko workflow artifact `Mtools-<version>-apk` ke roop me bhi upload karta hai
 - Release asset hi in-app updater ka source hai:
   `https://github.com/nikhilyadavdev/Mtools/releases/latest`
@@ -140,24 +140,31 @@ Saare builds, tests aur releases **GitHub Actions** me hote hain — phone par k
 1. `version.properties` me `VERSION_NAME` aur `VERSION_CODE` badhao (aur chaho to
    `release-notes.md` update karo; wahi release notes aur in-app dialog me dikhte hain).
 2. Commit karke `main` par push karo — Actions tests + build karke naya Release publish kar dega.
-3. v2.1.1+ installed users (including v2.1.2) ko Home launch par naya custom update dialog
-   milega; APK download aur install in-app ho jayega. (v2.0 me updater nahi tha, isliye v2.0
-   users ko ek baar release asset/APK manually install karna hoga.)
+3. CI APK ko release keystore se sign karta hai. v2.2.1+ installed users ko Home launch par
+   custom update dialog milega aur in-app update chalega. v2.2.0 ya purane debug-signed APK ko
+   ek baar uninstall karke naya APK install karna hoga (signing key change hui hai); v2.0 users
+   ko bhi ek baar manual install karna hoga.
 
 **Bina Gradle ke manual command (agar kabhi local machine par chahiye):**
 
 ```bash
-# chahiye: JDK 17+, aapt2, zipalign, apksigner, python3
+# chahiye: JDK 17+, aapt2, zipalign, apksigner, python3 + release keystore
+KEYSTORE=/path/to/mtools-release.keystore \
+KEYSTORE_PASSWORD='<store-password>' KEY_PASSWORD='<key-password>' KEY_ALIAS=mtools-release \
 ANDROID_JAR=/path/to/android-34/android.jar \
 ./scripts/build-apk.sh
-# -> dist/Mtools-2.2.0.apk
+# -> dist/Mtools-2.2.1.apk
 ```
 
 - `android.jar`: Android SDK platform 34
 - `scripts/build-apk.sh` system/SDK ka `d8` use karta hai; chaho to `D8_JAR=/path/to/r8-9.6.3.jar`
   ya `D8_BIN=d8` set kar sakte hain
-- Signing keystore `keystore/mtools-debug.keystore` repo me commit hai taaki GitHub Actions se
-  bane naye APK purane install ke upar sign/update ho sakein (yahi debug key v2.0 me use hui thi)
+- Release signing: GitHub Actions Secrets me `RELEASE_KEYSTORE_BASE64`, `RELEASE_STORE_PASSWORD`,
+  `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD` configured hain. CI release keystore se sign karta
+  hai aur published APK ka certificate SHA-256 verify karta hai. Keystore repo me commit nahi hota.
+- Signing key history: v2.2.0 tak debug key (`b098a9b8…7daebd`) use hui thi; v2.2.1 se release key
+  (`31e4dd9f…259418`) use hoti hai. Isliye v2.2.0/purane install ko ek baar uninstall karke naya
+  APK install karna hoga; uske baad in-app updates in-place chalenge.
 
 **Domain tests (pure Java, Android ki zarurat nahi):**
 
@@ -168,8 +175,10 @@ bash scripts/run-tests.sh
 
 ## Notes
 
-- Debug-signed APK hai; Play Store ke liye apna release keystore use karein. Repo wali debug
-  keystore sirf sideload update compatibility ke liye hai (known debug password, secret nahi).
+- APK ab release keystore se signed hai; keystore aur passwords GitHub Actions Secrets aur is
+  phone par local backup (`/root/mtools-release-backup/`) me hain. Is backup ko safe rakhein —
+  future in-app updates ke liye wahi signing key chahiye. Play Store par publish karna ho to
+  Play App Signing use karein.
 - Dono tools offline kaam karte hain; network sirf optional GitHub Release update check/download
   ke liye use hota hai. Downloaded APK `cacheDir/update/` me rehta hai aur update dialog me
   release notes dikhte hain.
@@ -178,4 +187,5 @@ bash scripts/run-tests.sh
 - v2.0 me Tool 1 (Passbook Maker) open hote hi crash hota tha (`tab_details` / `tab_preview`
   `LinearLayout` ko `TextView` me cast karne se); v2.1.1 me labels alag bind hote hain aur
   crash fix hai. v2.1.2 me bank-logo toggle aur naya multi-tool icon add hua. v2.2.0 me
-  poora UI modern refresh aur custom update dialogs add hue.
+  poora UI modern refresh aur custom update dialogs add hue. v2.2.1 se APK release keystore
+  se signed hota hai.
