@@ -10,23 +10,31 @@ package com.nikhilyadav.passbookmaker.idpdf;
  * the core can be unit-tested on a plain JVM.</p>
  */
 public final class ScanFilter {
+    /** Default whiteness: softer than pure-white max, adjustable by the UI slider. */
+    public static final int DEFAULT_WHITENESS = 55;
     private static final int CELL = 8;
-    private static final double TONE_BLACK = 55.0;
-    private static final double TONE_WHITE = 230.0;
-    private static final double TONE_GAMMA = 1.03;
 
     private ScanFilter() {
     }
 
+    /** Rewrites {@code pixels} as a grayscale scan using {@link #DEFAULT_WHITENESS}. */
+    public static void grayscaleScan(int[] pixels, int width, int height) {
+        grayscaleScan(pixels, width, height, DEFAULT_WHITENESS);
+    }
+
     /**
      * Rewrites {@code pixels} in place as a grayscale low-ink scan.
+     * {@code whiteness} is clamped to 0..100 (0 natural grey, 100 pure white).
      * Invalid arguments are ignored safely.
      */
-    public static void grayscaleScan(int[] pixels, int width, int height) {
+    public static void grayscaleScan(int[] pixels, int width, int height, int whiteness) {
         if (pixels == null || width <= 0 || height <= 0) return;
         long totalLong = (long) width * (long) height;
         if (totalLong > Integer.MAX_VALUE || pixels.length < (int) totalLong) return;
         int total = (int) totalLong;
+
+        int w = Math.max(0, Math.min(100, whiteness));
+        double s = w / 100.0;
 
         byte[] gray = new byte[total];
         int[] hist = new int[256];
@@ -115,20 +123,30 @@ public final class ScanFilter {
             yw[y] = gy - y0;
         }
 
+        double black = 40.0 + 15.0 * s;
+        double white = 255.0 - 25.0 * s;
+        double gamma = 1.0 + 0.03 * s;
+        double high = (s - 0.5) / 0.5;
+        if (high < 0.0) high = 0.0;
+        else if (high > 1.0) high = 1.0;
+        double smooth = high * high * (3.0 - 2.0 * high);
+        double whiteSnap = 0.985 - 0.065 * smooth;
+        double blackSnap = 0.02 + 0.03 * s;
         int[] lut = new int[256];
         for (int v = 0; v < 256; v++) {
-            double t = (v - TONE_BLACK) / (TONE_WHITE - TONE_BLACK);
+            double t = (v - black) / (white - black);
             if (t < 0.0) t = 0.0;
             else if (t > 1.0) t = 1.0;
-            t = Math.pow(t, TONE_GAMMA);
-            if (t > 0.92) t = 1.0;
-            else if (t < 0.05) t = 0.0;
+            t = Math.pow(t, gamma);
+            if (t > whiteSnap) t = 1.0;
+            else if (t < blackSnap) t = 0.0;
             int out = (int) Math.round(t * 255.0);
             if (out < 0) out = 0;
             else if (out > 255) out = 255;
             lut[v] = out;
         }
 
+        double strength = s;
         for (int y = 0; y < height; y++) {
             int y0 = ys0[y];
             int y1 = ys1[y];
@@ -147,10 +165,14 @@ public final class ScanFilter {
                 else if (bg > 255.0) bg = 255.0;
 
                 int v = gray[row + x] & 0xFF;
-                int flat = (int) (v * 255.0 / bg + 0.5);
-                if (flat < 0) flat = 0;
-                else if (flat > 255) flat = 255;
-                int out = lut[flat];
+                double flat = v * 255.0 / bg;
+                if (flat < 0.0) flat = 0.0;
+                else if (flat > 255.0) flat = 255.0;
+                double mixed = v + (flat - v) * strength;
+                int idx = (int) (mixed + 0.5);
+                if (idx < 0) idx = 0;
+                else if (idx > 255) idx = 255;
+                int out = lut[idx];
                 pixels[row + x] = 0xFF000000 | (out << 16) | (out << 8) | out;
             }
         }

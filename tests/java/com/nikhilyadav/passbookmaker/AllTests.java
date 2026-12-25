@@ -834,7 +834,7 @@ public final class AllTests {
 
                 int left = px[20 * w + 10];
                 int right = px[20 * w + 145];
-                assertTrue(red(left) >= 200, "darker gradient paper lifted: " + red(left));
+                assertTrue(red(left) >= 190, "darker gradient paper lifted: " + red(left));
                 assertTrue(red(right) >= 245, "bright gradient paper near white: " + red(right));
                 assertTrue(red(left) == green(left) && green(left) == blue(left),
                         "gradient paper is neutral gray");
@@ -877,6 +877,64 @@ public final class AllTests {
                 int[] tooShort = new int[]{0xFF123456};
                 ScanFilter.grayscaleScan(tooShort, 10, 10);
                 assertEq(0xFF123456, tooShort[0], "invalid buffer remains untouched");
+            }
+        });
+
+        test("id scan filter: whiteness controls paper tone and clamps range", new Body() {
+            public void run() {
+                int w = 40;
+                int h = 30;
+                int[] base = new int[w * h];
+                Arrays.fill(base, 0xFFE6DCD2);
+                int[] low = Arrays.copyOf(base, base.length);
+                int[] mid = Arrays.copyOf(base, base.length);
+                int[] high = Arrays.copyOf(base, base.length);
+
+                ScanFilter.grayscaleScan(low, w, h, 0);
+                ScanFilter.grayscaleScan(mid, w, h, 55);
+                ScanFilter.grayscaleScan(high, w, h, 100);
+
+                int lowV = red(low[5 * w + 5]);
+                int midV = red(mid[5 * w + 5]);
+                int highV = red(high[5 * w + 5]);
+                assertTrue(lowV >= 180 && lowV <= 230, "low whiteness keeps natural paper tone: " + lowV);
+                assertTrue(midV > lowV, "more whiteness brightens paper");
+                assertTrue(highV >= 250, "max whiteness gives near-white paper: " + highV);
+                assertTrue(red(high[5 * w + 5]) == green(high[5 * w + 5])
+                        && green(high[5 * w + 5]) == blue(high[5 * w + 5]),
+                        "whiteness output is grayscale");
+                assertTrue((high[5 * w + 5] & 0xFF000000) == 0xFF000000, "whiteness output stays opaque");
+
+                int[] under = Arrays.copyOf(base, base.length);
+                int[] zero = Arrays.copyOf(base, base.length);
+                int[] over = Arrays.copyOf(base, base.length);
+                int[] hundred = Arrays.copyOf(base, base.length);
+                ScanFilter.grayscaleScan(under, w, h, -20);
+                ScanFilter.grayscaleScan(zero, w, h, 0);
+                ScanFilter.grayscaleScan(over, w, h, 250);
+                ScanFilter.grayscaleScan(hundred, w, h, 100);
+                assertTrue(Arrays.equals(under, zero), "-20 clamps to 0");
+                assertTrue(Arrays.equals(over, hundred), "250 clamps to 100");
+
+                int[] tooShort = new int[]{0xFF123456};
+                ScanFilter.grayscaleScan(tooShort, 10, 10, 50);
+                assertEq(0xFF123456, tooShort[0], "invalid whiteness buffer remains untouched");
+
+                int dw = 80;
+                int dh = 60;
+                int[] darkBase = new int[dw * dh];
+                Arrays.fill(darkBase, 0xFF644028);
+                fillRect(darkBase, dw, 10, 10, 30, 30, 0xFF805030);
+                int[] dark0 = Arrays.copyOf(darkBase, darkBase.length);
+                int[] dark100 = Arrays.copyOf(darkBase, darkBase.length);
+                ScanFilter.grayscaleScan(dark0, dw, dh, 0);
+                ScanFilter.grayscaleScan(dark100, dw, dh, 100);
+                assertTrue(Arrays.equals(dark0, dark100), "dark scene stays plain grayscale at any whiteness");
+                int darkV = red(dark0[5 * dw + 5]);
+                assertTrue(darkV >= 60 && darkV <= 90, "dark scene not whitened: " + darkV);
+                assertTrue(red(dark0[5 * dw + 5]) == green(dark0[5 * dw + 5])
+                        && green(dark0[5 * dw + 5]) == blue(dark0[5 * dw + 5]),
+                        "dark scene grayscale");
             }
         });
 
