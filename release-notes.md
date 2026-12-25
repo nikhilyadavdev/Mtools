@@ -1,3 +1,7 @@
+## Mtools 2.3.3
+
+- **Image to A4 PDF — Whiteness slider**: Arrange screen par Scan mode me Whiteness 0–100 (default 55, softer). Kam value natural grey, zyada value pure white; dono images par ek saath lagta hai, preview aur PDF same.
+
 ## Mtools 2.3.2
 
 - **Image to A4 PDF — Scan · Low ink**: Arrange screen par naya Print style. Default grayscale scan pila/grey background pure white karta hai, photo/text/QR clear rakhta hai aur ink bachata hai; Colour mode bhi available.
