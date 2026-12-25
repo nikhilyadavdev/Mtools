@@ -62,7 +62,7 @@
         android:background="@drawable/bg_input"
         android:gravity="center_vertical"
         android:hint="@string/cash_add_app_hint"
-        android:hintTextColor="@color/hint"
+        android:textColorHint="@color/hint"
         android:imeOptions="actionDone"
         android:inputType="textCapWords"
         android:paddingStart="14dp"
