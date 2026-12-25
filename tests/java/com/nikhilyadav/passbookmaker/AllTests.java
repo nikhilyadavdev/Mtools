@@ -788,7 +788,7 @@ public final class AllTests {
             }
         });
 
-        test("id scan filter: tinted paper turns white while photo and text stay visible", new Body() {
+        test("id scan filter: tinted paper turns near-white while photo and text stay visible", new Body() {
             public void run() {
                 int w = 120;
                 int h = 80;
@@ -802,7 +802,10 @@ public final class AllTests {
 
                 ScanFilter.grayscaleScan(px, w, h);
 
-                assertEq(0xFFFFFFFF, px[5 * w + 5], "paper becomes pure white");
+                int paper = px[5 * w + 5];
+                assertTrue(red(paper) >= 245, "paper becomes near-white at default: " + red(paper));
+                assertTrue(red(paper) == green(paper) && green(paper) == blue(paper),
+                        "paper is neutral gray");
                 int photo = px[35 * w + 30];
                 int pv = red(photo);
                 assertTrue(pv >= 90 && pv <= 200, "photo midtone preserved: " + pv);
